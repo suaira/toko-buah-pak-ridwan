@@ -5,7 +5,7 @@
 
 @section('content')
 <!-- Date Filter Card -->
-<div class="card border-0 rounded-4 shadow-sm mb-4">
+<div class="card border-0 rounded-4 shadow-sm mb-4 no-print">
     <div class="card-body p-4">
         <form action="{{ route('kasir.daily-report') }}" method="GET" class="row g-3 align-items-center">
             <div class="col-md-4">

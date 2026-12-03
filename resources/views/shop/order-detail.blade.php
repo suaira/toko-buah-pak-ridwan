@@ -180,13 +180,7 @@
                                     <tr>
                                         <td class="ps-4">
                                             <div class="d-flex align-items-center">
-                                                @php
-                                                    $imgUrl = asset('fruitables/img/' . ($item->produk->gambar ?? 'fruite-item-5.jpg'));
-                                                    if ($item->produk && file_exists(public_path('storage/products/' . $item->produk->gambar))) {
-                                                        $imgUrl = asset('storage/products/' . $item->produk->gambar);
-                                                    }
-                                                @endphp
-                                                <img src="{{ $imgUrl }}" class="rounded me-3 border" style="width: 50px; height: 50px; object-fit: cover;" alt="">
+                                                <img src="{{ $item->produk ? $item->produk->image_url : asset('fruitables/img/fruite-item-5.jpg') }}" class="rounded me-3 border" style="width: 50px; height: 50px; object-fit: cover;" alt="{{ $item->produk->nama_produk ?? 'Buah' }}">
                                                 <div>
                                                     <h6 class="mb-0 fw-bold">{{ $item->produk->nama_produk ?? 'Buah' }}</h6>
                                                     <small class="text-muted">{{ $item->produk->kategori->nama_kategori ?? 'Buah Segar' }}</small>

@@ -66,15 +66,15 @@ class Pesanan extends Model
     public function getStatusBadgeAttribute(): string
     {
         return match ($this->status) {
-            'menunggu' => 'badge bg-warning text-dark',
-            'dikonfirmasi' => 'badge bg-info text-white',
-            'diproses' => 'badge bg-primary text-white',
-            'siap' => 'badge bg-secondary text-white',
-            'dikirim' => 'badge bg-info text-dark',
-            'selesai' => 'badge bg-success text-white',
-            'dibatalkan' => 'badge bg-danger text-white',
-            'ditolak' => 'badge bg-dark text-white',
-            default => 'badge bg-secondary',
+            'menunggu' => 'badge-soft badge-soft-warning',
+            'dikonfirmasi' => 'badge-soft badge-soft-info',
+            'diproses' => 'badge-soft badge-soft-primary',
+            'siap' => 'badge-soft badge-soft-secondary',
+            'dikirim' => 'badge-soft badge-soft-info',
+            'selesai' => 'badge-soft badge-soft-success',
+            'dibatalkan' => 'badge-soft badge-soft-danger',
+            'ditolak' => 'badge-soft badge-soft-danger',
+            default => 'badge-soft badge-soft-secondary',
         };
     }
 

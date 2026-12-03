@@ -22,13 +22,7 @@
                 <div class="row g-4">
                     <div class="col-lg-6">
                         <div class="border rounded-4 overflow-hidden position-relative shadow-sm">
-                            @php
-                                $imgUrl = asset('fruitables/img/' . ($produk->gambar ?: 'fruite-item-5.jpg'));
-                                if (file_exists(public_path('storage/products/' . $produk->gambar))) {
-                                    $imgUrl = asset('storage/products/' . $produk->gambar);
-                                }
-                            @endphp
-                            <img src="{{ $imgUrl }}" class="img-fluid rounded w-100" alt="{{ $produk->nama_produk }}" style="min-height: 350px; max-height: 450px; object-fit: cover;">
+                            <img src="{{ $produk->image_url }}" class="img-fluid rounded w-100" alt="{{ $produk->nama_produk }}" style="min-height: 350px; max-height: 450px; object-fit: cover;">
                             
                             @if($produk->active_promo)
                                 <div class="badge-promo fs-6">
@@ -183,13 +177,7 @@
                         @foreach($relatedProducts as $rel)
                         <div class="d-flex align-items-center justify-content-start mb-3 bg-light p-2 rounded-3 border">
                             <div class="rounded me-3 overflow-hidden" style="width: 80px; height: 80px;">
-                                @php
-                                    $relImg = asset('fruitables/img/' . ($rel->gambar ?: 'fruite-item-1.jpg'));
-                                    if (file_exists(public_path('storage/products/' . $rel->gambar))) {
-                                        $relImg = asset('storage/products/' . $rel->gambar);
-                                    }
-                                @endphp
-                                <img src="{{ $relImg }}" class="img-fluid rounded w-100 h-100" style="object-fit: cover;" alt="{{ $rel->nama_produk }}">
+                                <img src="{{ $rel->image_url }}" class="img-fluid rounded w-100 h-100" style="object-fit: cover;" alt="{{ $rel->nama_produk }}">
                             </div>
                             <div>
                                 <h6 class="mb-1 fw-bold"><a href="{{ route('shop.detail', $rel->id_produk) }}" class="text-dark">{{ $rel->nama_produk }}</a></h6>

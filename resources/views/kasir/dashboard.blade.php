@@ -173,11 +173,11 @@
                         </div>
                     </a>
 
-                    <a href="{{ route('kasir.daily-report') }}" class="btn btn-light border p-3 rounded-4 text-start d-flex align-items-center">
-                        <i class="fas fa-file-invoice-dollar fa-2x me-3 text-secondary"></i>
+                    <a href="{{ route('kasir.daily-report') }}" class="btn btn-info p-3 rounded-4 text-start d-flex align-items-center shadow-sm text-white">
+                        <i class="fas fa-file-invoice-dollar fa-2x me-3 text-white"></i>
                         <div>
-                            <div class="fw-bold text-dark fs-6">Laporan Tutup Kasir</div>
-                            <small class="text-muted">Rekap pendapatan harian & cetak</small>
+                            <div class="fw-bold text-white fs-6">Rekap & Laporan Tutup Kasir</div>
+                            <small class="text-white-50">Rekap pendapatan harian & cetak</small>
                         </div>
                     </a>
                 </div>

@@ -4,21 +4,33 @@
 @section('page_title', 'Daftar Seluruh Transaksi & Pesanan')
 
 @section('content')
-<div class="card border-0 rounded-4 shadow-sm mb-4">
-    <div class="card-body p-4">
-        <!-- Filter Form -->
-        <form action="{{ route('admin.orders.index') }}" method="GET" class="row g-3 align-items-center mb-4">
-            <div class="col-md-3">
-                <label class="form-label small fw-bold text-muted">Dari Tanggal:</label>
-                <input type="date" name="start_date" class="form-control form-control-sm" value="{{ request('start_date') }}">
+<div class="admin-card mb-4">
+    <div class="admin-card-header no-print">
+        <div class="d-flex align-items-center gap-3">
+            <span class="icon-box icon-green"><i class="fas fa-receipt"></i></span>
+            <div>
+                <h5 class="fw-bold text-dark mb-0">Daftar Semua Transaksi</h5>
+                <small class="text-muted">Filter transaksi online maupun kasir toko, lalu cetak atau simpan ke PDF</small>
             </div>
-            <div class="col-md-3">
-                <label class="form-label small fw-bold text-muted">Sampai Tanggal:</label>
-                <input type="date" name="end_date" class="form-control form-control-sm" value="{{ request('end_date') }}">
+        </div>
+        <button type="button" onclick="window.print()" class="btn btn-light border rounded-pill px-4 fw-semibold">
+            <i class="fas fa-print text-dark me-1"></i> Cetak / Simpan PDF
+        </button>
+    </div>
+
+    <div class="p-4 border-bottom no-print" style="background-color: #fafcfe;">
+        <form action="{{ route('admin.orders.index') }}" method="GET" class="row g-3 align-items-end">
+            <div class="col-sm-6 col-md-2">
+                <label class="form-label small fw-bold text-muted mb-1">Dari Tanggal</label>
+                <input type="date" name="start_date" class="form-control" value="{{ request('start_date') }}">
             </div>
-            <div class="col-md-2">
-                <label class="form-label small fw-bold text-muted">Status Pesanan:</label>
-                <select name="status" class="form-select form-select-sm">
+            <div class="col-sm-6 col-md-2">
+                <label class="form-label small fw-bold text-muted mb-1">Sampai Tanggal</label>
+                <input type="date" name="end_date" class="form-control" value="{{ request('end_date') }}">
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <label class="form-label small fw-bold text-muted mb-1">Status Pesanan</label>
+                <select name="status" class="form-select">
                     <option value="">Semua Status</option>
                     <option value="menunggu" {{ request('status') == 'menunggu' ? 'selected' : '' }}>Menunggu</option>
                     <option value="dikonfirmasi" {{ request('status') == 'dikonfirmasi' ? 'selected' : '' }}>Dikonfirmasi</option>
@@ -30,96 +42,94 @@
                     <option value="ditolak" {{ request('status') == 'ditolak' ? 'selected' : '' }}>Ditolak</option>
                 </select>
             </div>
-            <div class="col-md-2">
-                <label class="form-label small fw-bold text-muted">Sumber Transaksi:</label>
-                <select name="sumber" class="form-select form-select-sm">
-                    <option value="">Semua Sumber</option>
+            <div class="col-sm-6 col-md-2">
+                <label class="form-label small fw-bold text-muted mb-1">Sumber</label>
+                <select name="sumber" class="form-select">
+                    <option value="">Semua</option>
                     <option value="online" {{ request('sumber') == 'online' ? 'selected' : '' }}>Online</option>
                     <option value="toko" {{ request('sumber') == 'toko' ? 'selected' : '' }}>Toko</option>
                 </select>
             </div>
-            <div class="col-md-2 d-flex gap-1 align-self-end">
-                <button type="submit" class="btn btn-primary btn-sm rounded-pill w-100 fw-bold text-white">
-                    <i class="fas fa-filter"></i> Filter
+            <div class="col-auto d-flex gap-2">
+                <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold text-white">
+                    <i class="fas fa-filter me-1"></i> Filter
                 </button>
-                <a href="{{ route('admin.orders.index') }}" class="btn btn-outline-secondary btn-sm rounded-pill">Reset</a>
+                <a href="{{ route('admin.orders.index') }}" class="btn btn-light border rounded-pill px-3 fw-semibold">Reset</a>
             </div>
         </form>
+    </div>
 
-        <div class="table-responsive">
-            <table class="table align-middle text-center mb-0">
-                <thead class="bg-light">
-                    <tr>
-                        <th class="text-start ps-4">Kode Transaksi</th>
-                        <th class="text-start">Pelanggan</th>
-                        <th>Sumber</th>
-                        <th>Metode Ambil</th>
-                        <th>Subtotal</th>
-                        <th>Diskon</th>
-                        <th>Ongkir</th>
-                        <th>Total Bayar</th>
-                        <th>Pembayaran</th>
-                        <th>Status</th>
-                        <th class="text-end pe-4">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($orders as $order)
-                    <tr>
-                        <td class="text-start ps-4">
-                            <span class="fw-bold text-dark fs-6">{{ $order->kode_pesanan }}</span>
-                            <div class="text-muted small">{{ $order->created_at->format('d/m/Y H:i') }} WIB</div>
-                        </td>
-                        <td class="text-start">
-                            <div class="fw-bold text-dark">{{ $order->pelanggan->nama_pelanggan ?? ($order->catatan ?: 'Pembeli Toko') }}</div>
-                            <small class="text-muted">{{ $order->pelanggan->no_hp ?? '-' }}</small>
-                        </td>
-                        <td>
-                            <span class="badge {{ $order->sumber == 'online' ? 'bg-primary' : 'bg-secondary' }}">
-                                {{ strtoupper($order->sumber) }}
-                            </span>
-                        </td>
-                        <td>
-                            <span class="badge {{ $order->metode_ambil == 'antar' ? 'bg-info text-dark' : 'bg-light text-dark border' }}">
-                                {{ strtoupper($order->metode_ambil) }}
-                            </span>
-                        </td>
-                        <td>Rp {{ number_format($order->subtotal, 0, ',', '.') }}</td>
-                        <td class="text-danger">- Rp {{ number_format($order->total_diskon, 0, ',', '.') }}</td>
-                        <td>Rp {{ number_format($order->ongkir, 0, ',', '.') }}</td>
-                        <td class="fw-bold text-dark">
-                            Rp {{ number_format($order->total_bayar, 0, ',', '.') }}
-                        </td>
-                        <td>
-                            <span class="badge {{ optional($order->pembayaran)->status == 'lunas' ? 'bg-success' : (optional($order->pembayaran)->status == 'ditolak' ? 'bg-danger' : 'bg-warning text-dark') }}">
-                                {{ strtoupper(optional($order->pembayaran)->status ?? 'BELUM') }} ({{ strtoupper(optional($order->pembayaran)->metode ?? '-') }})
-                            </span>
-                        </td>
-                        <td>
-                            <span class="{{ $order->status_badge }} rounded-pill px-3 py-1 small">
-                                {{ $order->status_label }}
-                            </span>
-                        </td>
-                        <td class="text-end pe-4">
-                            <a href="{{ route('kasir.orders.detail', $order->id_pesanan) }}" class="btn btn-sm btn-outline-primary rounded-circle" title="Detail Lengkap">
-                                <i class="fas fa-eye"></i>
-                            </a>
-                        </td>
-                    </tr>
-                    @empty
-                    <tr>
-                        <td colspan="11" class="py-5 text-center text-muted">
-                            Tidak ada transaksi yang cocok dengan filter yang dipilih.
-                        </td>
-                    </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+    <div class="table-responsive">
+        <table class="table admin-table align-middle text-center">
+            <thead>
+                <tr>
+                    <th class="text-start ps-4">Kode Transaksi</th>
+                    <th class="text-start">Pelanggan</th>
+                    <th>Sumber</th>
+                    <th>Metode Ambil</th>
+                    <th class="text-end">Subtotal</th>
+                    <th class="text-end">Diskon</th>
+                    <th class="text-end">Ongkir</th>
+                    <th class="text-end">Total Bayar</th>
+                    <th>Pembayaran</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($orders as $order)
+                <tr>
+                    <td class="text-start ps-4">
+                        <span class="fw-bold text-dark">{{ $order->kode_pesanan }}</span>
+                        <div class="text-muted small">{{ $order->created_at->format('d/m/Y H:i') }} WIB</div>
+                    </td>
+                    <td class="text-start">
+                        <div class="fw-bold text-dark">{{ $order->pelanggan->nama_pelanggan ?? ($order->catatan ?: 'Pembeli Toko') }}</div>
+                        <small class="text-muted">{{ $order->pelanggan->no_hp ?? '-' }}</small>
+                    </td>
+                    <td>
+                        <span class="badge-soft {{ $order->sumber == 'online' ? 'badge-soft-primary' : 'badge-soft-secondary' }}">
+                            {{ strtoupper($order->sumber) }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge-soft {{ $order->metode_ambil == 'antar' ? 'badge-soft-info' : 'badge-soft-secondary' }}">
+                            {{ strtoupper($order->metode_ambil) }}
+                        </span>
+                    </td>
+                    <td class="text-end text-muted">Rp {{ number_format($order->subtotal, 0, ',', '.') }}</td>
+                    <td class="text-end text-danger fw-semibold">- Rp {{ number_format($order->total_diskon, 0, ',', '.') }}</td>
+                    <td class="text-end text-muted">Rp {{ number_format($order->ongkir, 0, ',', '.') }}</td>
+                    <td class="text-end fw-bold" style="color: #5a8f00;">
+                        Rp {{ number_format($order->total_bayar, 0, ',', '.') }}
+                    </td>
+                    <td>
+                        @php $payStatus = optional($order->pembayaran)->status; @endphp
+                        <span class="badge-soft {{ $payStatus == 'lunas' ? 'badge-soft-success' : ($payStatus == 'ditolak' ? 'badge-soft-danger' : 'badge-soft-warning') }}">
+                            {{ strtoupper($payStatus ?? 'BELUM') }} ({{ strtoupper(optional($order->pembayaran)->metode ?? '-') }})
+                        </span>
+                    </td>
+                    <td>
+                        <span class="{{ $order->status_badge }}">
+                            {{ $order->status_label }}
+                        </span>
+                    </td>
+                </tr>
+                @empty
+                <tr>
+                    <td colspan="10" class="py-5 text-center text-muted">
+                        <i class="fas fa-receipt fa-2x mb-2 opacity-50"></i>
+                        <div>Tidak ada transaksi yang cocok dengan filter yang dipilih.</div>
+                    </td>
+                </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 
-        <div class="mt-4 d-flex justify-content-center">
+    @if($orders->hasPages())
+        <div class="p-4 border-top pagination-wrap no-print">
             {{ $orders->links('pagination::bootstrap-5') }}
         </div>
-    </div>
+    @endif
 </div>
 @endsection

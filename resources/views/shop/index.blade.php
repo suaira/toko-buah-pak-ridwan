@@ -108,13 +108,7 @@
                             <div class="col-md-6 col-lg-6 col-xl-4">
                                 <div class="rounded position-relative fruite-item border border-secondary h-100 d-flex flex-column">
                                     <div class="fruite-img position-relative overflow-hidden">
-                                        @php
-                                            $imgUrl = asset('fruitables/img/' . ($produk->gambar ?: 'fruite-item-5.jpg'));
-                                            if (file_exists(public_path('storage/products/' . $produk->gambar))) {
-                                                $imgUrl = asset('storage/products/' . $produk->gambar);
-                                            }
-                                        @endphp
-                                        <img src="{{ $imgUrl }}" class="img-fluid w-100 rounded-top" alt="{{ $produk->nama_produk }}">
+                                        <img src="{{ $produk->image_url }}" class="img-fluid w-100 rounded-top" alt="{{ $produk->nama_produk }}">
                                         
                                         @if($produk->stok <= 0)
                                             <span class="badge bg-danger badge-stock"><i class="fas fa-times-circle me-1"></i> Habis</span>

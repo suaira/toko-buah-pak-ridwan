@@ -45,13 +45,7 @@
                         <tr>
                             <th scope="row">
                                 <div class="d-flex align-items-center justify-content-center">
-                                    @php
-                                        $imgUrl = asset('fruitables/img/' . ($item['produk']->gambar ?: 'fruite-item-5.jpg'));
-                                        if (file_exists(public_path('storage/products/' . $item['produk']->gambar))) {
-                                            $imgUrl = asset('storage/products/' . $item['produk']->gambar);
-                                        }
-                                    @endphp
-                                    <img src="{{ $imgUrl }}" class="img-fluid rounded-circle border shadow-sm" style="width: 75px; height: 75px; object-fit: cover;" alt="{{ $item['produk']->nama_produk }}">
+                                    <img src="{{ $item['produk']->image_url }}" class="img-fluid rounded-circle border shadow-sm" style="width: 75px; height: 75px; object-fit: cover;" alt="{{ $item['produk']->nama_produk }}">
                                 </div>
                             </th>
                             <td class="text-start">

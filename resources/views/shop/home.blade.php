@@ -133,19 +133,13 @@
                         <div class="col-md-6 col-lg-4 col-xl-3">
                             <div class="rounded position-relative fruite-item border border-secondary">
                                 <div class="fruite-img position-relative overflow-hidden">
-                                    @php
-                                        $imgUrl = asset('fruitables/img/' . ($produk->gambar ?: 'fruite-item-5.jpg'));
-                                        if (file_exists(public_path('storage/products/' . $produk->gambar))) {
-                                            $imgUrl = asset('storage/products/' . $produk->gambar);
-                                        }
-                                    @endphp
-                                    <img src="{{ $imgUrl }}" class="img-fluid w-100 rounded-top" alt="{{ $produk->nama_produk }}">
+                                    <img src="{{ $produk->image_url }}" class="img-fluid w-100 rounded-top" alt="{{ $produk->nama_produk }}">
                                     
                                     {{-- Badge Stok --}}
                                     @if($produk->stok <= 0)
                                         <span class="badge bg-danger badge-stock"><i class="fas fa-times-circle me-1"></i> Habis</span>
                                     @else
-                                        <span class="badge bg-success badge-stock"><i class="fas fa-check-circle me-1"></i> Stok {{ $produk->stok }} {{ $produk->satuan }}</span>
+                                        <span class="badge bg-success badge-stock"><i class="fas fa-check-circle me-1"></i> Stok {{ floatval($produk->stok) }} {{ $produk->satuan }}</span>
                                     @endif
 
                                     {{-- Badge Promo --}}
@@ -190,15 +184,11 @@
                         <div class="col-md-6 col-lg-4 col-xl-3">
                             <div class="rounded position-relative fruite-item border border-secondary">
                                 <div class="fruite-img position-relative overflow-hidden">
-                                    @php
-                                        $imgUrl = asset('fruitables/img/' . ($produk->gambar ?: 'fruite-item-5.jpg'));
-                                        if (file_exists(public_path('storage/products/' . $produk->gambar))) {
-                                            $imgUrl = asset('storage/products/' . $produk->gambar);
-                                        }
-                                    @endphp
-                                    <img src="{{ $imgUrl }}" class="img-fluid w-100 rounded-top" alt="{{ $produk->nama_produk }}">
+                                    <img src="{{ $produk->image_url }}" class="img-fluid w-100 rounded-top" alt="{{ $produk->nama_produk }}">
                                     @if($produk->stok <= 0)
-                                        <span class="badge bg-danger badge-stock">Habis</span>
+                                        <span class="badge bg-danger badge-stock"><i class="fas fa-times-circle me-1"></i> Habis</span>
+                                    @else
+                                        <span class="badge bg-success badge-stock"><i class="fas fa-check-circle me-1"></i> Stok {{ floatval($produk->stok) }} {{ $produk->satuan }}</span>
                                     @endif
                                     @if($produk->active_promo)
                                         <span class="badge-promo"><i class="fas fa-tag me-1"></i> Diskon {{ floatval($produk->active_promo->persen_diskon) }}%</span>

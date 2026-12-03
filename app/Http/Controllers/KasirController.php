@@ -134,6 +134,22 @@ class KasirController extends Controller
                     ]);
                 }
             }
+        } elseif (($oldStatus === 'ditolak' || $oldStatus === 'dibatalkan') && $newStatus !== 'ditolak') {
+            // Jika pesanan yang sempat ditolak/batal diaktifkan kembali, kurangi stok lagi
+            foreach ($order->details as $item) {
+                if ($item->produk) {
+                    $item->produk->decrement('stok', $item->jumlah);
+
+                    RiwayatStok::create([
+                        'id_produk' => $item->id_produk,
+                        'jenis' => 'pesanan',
+                        'jumlah' => -$item->jumlah,
+                        'keterangan' => "Pesanan {$order->kode_pesanan} diaktifkan kembali oleh kasir",
+                        'user_id' => Auth::id(),
+                        'created_at' => now(),
+                    ]);
+                }
+            }
         }
 
         return back()->with('success', "Status pesanan #{$order->kode_pesanan} berhasil diubah menjadi " . strtoupper($newStatus));

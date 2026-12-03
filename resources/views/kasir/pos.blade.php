@@ -29,13 +29,7 @@
                              onclick="addToPos({{ $p->id_produk }}, '{{ addslashes($p->nama_produk) }}', {{ $p->harga }}, '{{ $p->satuan }}', {{ $p->stok }}, '{{ $p->active_promo ? $p->active_promo->persen_diskon : 0 }}', '{{ $p->active_promo ? $p->active_promo->min_jumlah : 0 }}')">
                             
                             <div class="position-relative">
-                                @php
-                                    $imgUrl = asset('fruitables/img/' . ($p->gambar ?: 'fruite-item-5.jpg'));
-                                    if (file_exists(public_path('storage/products/' . $p->gambar))) {
-                                        $imgUrl = asset('storage/products/' . $p->gambar);
-                                    }
-                                @endphp
-                                <img src="{{ $imgUrl }}" class="card-img-top" style="height: 120px; object-fit: cover;" alt="{{ $p->nama_produk }}">
+                                <img src="{{ $p->image_url }}" class="card-img-top" style="height: 120px; object-fit: cover;" alt="{{ $p->nama_produk }}">
                                 
                                 @if($p->active_promo)
                                     <span class="badge bg-danger position-absolute top-0 end-0 m-2">
