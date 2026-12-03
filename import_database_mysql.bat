@@ -9,9 +9,9 @@ echo Pastikan tombol "Start All" di Laragon sudah dinyalakan.
 echo Sedang membuat database dan meng-import seluruh 11 tabel beserta data awal...
 echo.
 
-if exist "D:\Syafiqah_BPF\laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysql.exe" (
-    "D:\Syafiqah_BPF\laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysql.exe" -u root -e "CREATE DATABASE IF NOT EXISTS toko_buah_pak_ridwan CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-    "D:\Syafiqah_BPF\laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysql.exe" -u root toko_buah_pak_ridwan < "%~dp0database\toko_buah_pak_ridwan.sql"
+if exist "D:\BPF\laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysql.exe" (
+    "D:\BPF\laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysql.exe" -u root -e "CREATE DATABASE IF NOT EXISTS toko_buah_pak_ridwan CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+    "D:\BPF\laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysql.exe" -u root toko_buah_pak_ridwan < "%~dp0database\toko_buah_pak_ridwan.sql"
     echo [BERHASIL] Database MySQL 'toko_buah_pak_ridwan' sukses di-import tanpa perlu buka HeidiSQL!
 ) else (
     mysql -u root -e "CREATE DATABASE IF NOT EXISTS toko_buah_pak_ridwan CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"

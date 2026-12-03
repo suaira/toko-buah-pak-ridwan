@@ -3,9 +3,67 @@
 @section('title', 'Rekap Harian Tutup Kasir - Panel Kasir')
 @section('page_title', 'Laporan Rekap Tutup Kasir Harian')
 
+@section('styles')
+<style>
+    /* CSS KHUSUS UNTUK CETAK (PRINT) */
+    @media print {
+        /* Sembunyikan sidebar, topbar, card filter, dan card ringkasan atas */
+        .sidebar, .topbar, .no-print, .alert, .btn, .card-header .badge {
+            display: none !important;
+        }
+        
+        /* Reset margin agar tabel memenuhi kertas */
+        body, .main-content, .card, .card-body {
+            margin: 0 !important;
+            padding: 0 !important;
+            background: white !important;
+            box-shadow: none !important;
+            border: none !important;
+        }
+
+        /* Tampilkan judul khusus cetak */
+        .print-title {
+            display: block !important;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* Sesuaikan ukuran tabel saat dicetak */
+        table {
+            width: 100% !important;
+            font-size: 12px !important;
+        }
+        th, td {
+            padding: 5px !important;
+        }
+        
+        /* Warna badge saat dicetak */
+        .badge {
+            border: 1px solid #000;
+            color: #000 !important;
+            background: transparent !important;
+        }
+        
+        /* Pastikan baris total tetap tercetak */
+        tfoot {
+            display: table-row-group;
+        }
+        .table-light {
+            background-color: #f8f9fa !important;
+            -webkit-print-color-adjust: exact;
+        }
+    }
+    
+    /* Sembunyikan judul print di layar biasa */
+    .print-title {
+        display: none;
+    }
+</style>
+@endsection
+
 @section('content')
-<!-- Date Filter Card -->
-<div class="card border-0 rounded-4 shadow-sm mb-4">
+<!-- Date Filter Card (Disembunyikan saat print) -->
+<div class="card border-0 rounded-4 shadow-sm mb-4 no-print">
     <div class="card-body p-4">
         <form action="{{ route('kasir.daily-report') }}" method="GET" class="row g-3 align-items-center">
             <div class="col-md-4">
@@ -27,8 +85,8 @@
     </div>
 </div>
 
-<!-- Ringkasan Statistik Tutup Kasir -->
-<div class="row g-4 mb-4">
+<!-- Ringkasan Statistik Tutup Kasir (Disembunyikan saat print) -->
+<div class="row g-4 mb-4 no-print">
     <div class="col-md-3">
         <div class="card border-0 rounded-4 shadow-sm p-4 bg-primary text-white">
             <span class="small opacity-75 fw-bold text-uppercase">Total Omzet Selesai</span>
@@ -57,6 +115,14 @@
             <small class="text-muted">Setoran tunai kurir</small>
         </div>
     </div>
+</div>
+
+<!-- Judul Khusus Cetak (Hanya muncul saat print) -->
+<div class="print-title">
+    <h3 class="fw-bold mb-1">Laporan Rekap Tutup Kasir Harian</h3>
+    <p class="mb-0">Toko Buah Pak Ridwan</p>
+    <p class="mb-3">Tanggal: {{ date('d F Y', strtotime($date)) }}</p>
+    <hr>
 </div>
 
 <!-- Tabel Transaksi Hari Ini -->
@@ -128,6 +194,29 @@
                     </tr>
                     @endforelse
                 </tbody>
+                
+                <!-- BARIS TOTAL KESELURUHAN PEMASUKAN -->
+                @if($orders->count() > 0)
+                <tfoot class="table-light border-top border-2">
+                    <tr>
+                        <td colspan="5" class="text-end fw-bold text-dark py-3">TOTAL KESELURUHAN:</td>
+                        <td class="fw-bold text-dark py-3">
+                            Rp {{ number_format($orders->sum('subtotal'), 0, ',', '.') }}
+                        </td>
+                        <td class="fw-bold text-danger py-3">
+                            - Rp {{ number_format($orders->sum('total_diskon'), 0, ',', '.') }}
+                        </td>
+                        <td class="fw-bold text-dark py-3">
+                            Rp {{ number_format($orders->sum('ongkir'), 0, ',', '.') }}
+                        </td>
+                        <td class="text-end fw-bold text-success fs-6 py-3">
+                            Rp {{ number_format($orders->sum('total_bayar'), 0, ',', '.') }}
+                        </td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+                @endif
+                
             </table>
         </div>
     </div>

@@ -27,6 +27,9 @@ class KasirController extends Controller
         $processingCount = Pesanan::whereIn('status', ['dikonfirmasi', 'diproses'])->count();
         $readyOrShippedCount = Pesanan::whereIn('status', ['siap', 'dikirim'])->count();
 
+        // Pesanan online yang menunggu konfirmasi terlalu lama (HMW A7)
+        $jumlahTerlambat = Pesanan::terlambat()->count();
+
         // Rekap ringkas hari ini
         $todayOrders = Pesanan::whereDate('created_at', $today)->get();
         $todaySales = $todayOrders->where('status', 'selesai')->sum('total_bayar');
@@ -45,6 +48,7 @@ class KasirController extends Controller
             'newOrdersCount',
             'processingCount',
             'readyOrShippedCount',
+            'jumlahTerlambat',
             'todaySales',
             'pendingPaymentsCount',
             'recentOrders'
@@ -70,10 +74,10 @@ class KasirController extends Controller
             $q = $request->q;
             $query->where(function ($query) use ($q) {
                 $query->where('kode_pesanan', 'like', "%{$q}%")
-                      ->orWhereHas('pelanggan', function ($sub) use ($q) {
-                          $sub->where('nama_pelanggan', 'like', "%{$q}%")
-                              ->orWhere('no_hp', 'like', "%{$q}%");
-                      });
+                    ->orWhereHas('pelanggan', function ($sub) use ($q) {
+                        $sub->where('nama_pelanggan', 'like', "%{$q}%")
+                            ->orWhere('no_hp', 'like', "%{$q}%");
+                    });
             });
         }
 
@@ -206,7 +210,7 @@ class KasirController extends Controller
 
                 // Cari promo
                 $promo = Promo::where('aktif', 1)
-                    ->where(function($q) use ($produk) {
+                    ->where(function ($q) use ($produk) {
                         $q->where('id_produk', $produk->id_produk)->orWhereNull('id_produk');
                     })
                     ->whereDate('tanggal_mulai', '<=', now())
