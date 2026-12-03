@@ -2,16 +2,66 @@
 
 @section('title', 'Katalog Buah Segar - Toko Buah Pak Ridwan')
 
+@section('styles')
+<style>
+    /* ===== Pagination katalog: susun ke samping, rata tengah, warna tema ===== */
+    .shop-pagination nav {
+        display: block !important;
+    }
+    /* Sembunyikan teks "Showing 1 to 9 of 10 results" (berbahasa Inggris) */
+    .shop-pagination nav p {
+        display: none !important;
+    }
+    .shop-pagination nav > div {
+        justify-content: center !important;
+    }
+    .shop-pagination .pagination {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+        padding: 0;
+        margin: 0;
+        list-style: none;
+    }
+    .shop-pagination .page-item {
+        display: block !important;
+        margin: 0 !important;
+    }
+    .shop-pagination .page-link {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        min-width: 40px;
+        height: 40px;
+        padding: 0 12px;
+        border: 1px solid #dee2e6 !important;
+        border-radius: 8px !important;
+        background: #fff;
+        color: #81c408;
+        font-weight: 600;
+        line-height: 1;
+        box-shadow: none !important;
+    }
+    .shop-pagination .page-link:hover {
+        background: #f4f6f8;
+        color: #6da706;
+    }
+    .shop-pagination .page-item.active .page-link {
+        background: #81c408;
+        border-color: #81c408 !important;
+        color: #fff;
+    }
+    .shop-pagination .page-item.disabled .page-link {
+        background: #f8f9fa;
+        color: #adb5bd;
+    }
+</style>
+@endsection
+
 @section('content')
-<!-- Single Page Header start -->
-<div class="container-fluid page-header py-5 single-page-header">
-    <h1 class="text-center text-white display-6 fw-bold">Katalog Buah Segar</h1>
-    <ol class="breadcrumb justify-content-center mb-0">
-        <li class="breadcrumb-item"><a href="{{ route('home') }}" class="text-white">Beranda</a></li>
-        <li class="breadcrumb-item active text-white">Katalog Buah</li>
-    </ol>
-</div>
-<!-- Single Page Header End -->
 
 <!-- Fruits Shop Start-->
 <div class="container-fluid fruite py-5">
@@ -110,7 +160,7 @@
                                     <div class="fruite-img position-relative overflow-hidden">
                                         @php
                                             $imgUrl = asset('fruitables/img/' . ($produk->gambar ?: 'fruite-item-5.jpg'));
-                                            if (file_exists(public_path('storage/products/' . $produk->gambar))) {
+                                            if ($produk->gambar && file_exists(public_path('storage/products/' . $produk->gambar))) {
                                                 $imgUrl = asset('storage/products/' . $produk->gambar);
                                             }
                                         @endphp
@@ -153,11 +203,11 @@
                         </div>
 
                         <!-- Pagination -->
-                        <div class="col-12 mt-5">
-                            <div class="d-flex justify-content-center">
-                                {{ $products->links('pagination::bootstrap-5') }}
-                            </div>
+                        @if($products->hasPages())
+                        <div class="shop-pagination mt-5">
+                            {{ $products->links('pagination::bootstrap-5') }}
                         </div>
+                        @endif
                     </div>
                 </div>
             </div>

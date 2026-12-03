@@ -2,10 +2,37 @@
 
 @section('title', 'Toko Buah Pak Ridwan - Buah Segar Pilihan Setiap Hari')
 
+@section('styles')
+<style>
+    /* Jarak hero Beranda */
+    .hero-header {
+        margin-top: -40px !important;
+        padding-top: 130px !important;
+    }
+    @media (max-width: 991.98px) {
+        .hero-header {
+            padding-top: 90px !important;
+        }
+    }
+
+    /* Bintang penilaian di form testimoni */
+    .star-rating { direction: rtl; display: inline-flex; gap: 4px; }
+    .star-rating input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .star-rating label { font-size: 2rem; color: #dee2e6; cursor: pointer; transition: color .15s; margin: 0; }
+    .star-rating input:checked ~ label,
+    .star-rating label:hover,
+    .star-rating label:hover ~ label { color: #ffb524; }
+    .star-rating input:focus-visible + label { outline: 2px solid #81c408; border-radius: 4px; }
+
+    /* Sembunyikan panah testimonial (carousel tetap jalan otomatis) */
+    .testimonial-carousel .owl-nav { display: none !important; }
+</style>
+@endsection
+
 @section('content')
 <!-- Hero Start -->
-<div class="container-fluid py-5 mb-5 hero-header">
-    <div class="container py-5">
+<div class="container-fluid pb-5 mb-5 hero-header">
+    <div class="container pt-0 pb-5">
         <div class="row g-5 align-items-center">
             <div class="col-md-12 col-lg-7">
                 <h4 class="mb-3 text-secondary fw-bold text-uppercase" style="letter-spacing: 2px;">100% Buah Alami & Segar</h4>
@@ -267,7 +294,7 @@
                         <h1 style="font-size: 80px;" class="text-danger fw-bold">%</h1>
                         <div class="d-flex flex-column">
                             <span class="h4 mb-0 text-dark fw-bold">Hemat</span>
-                            <span class="h5 text-muted mb-0">Hingga 15%</span>
+                            <span class="h5 text-muted mb-0">Hingga {{ floatval($activePromos->max('persen_diskon')) }}%</span>
                         </div>
                     </div>
                 </div>
@@ -279,89 +306,147 @@
 <!-- Banner Promo End -->
 
 <!-- Testimonial Section Start -->
-<div class="container-fluid testimonial py-5">
+@php
+    $testimonials = \App\Models\Testimoni::where('tampil', true)->latest()->take(10)->get();
+    $isCustomer   = Auth::check() && Auth::user()->isCustomer() && Auth::user()->pelanggan;
+    $myTesti      = $isCustomer
+        ? \App\Models\Testimoni::where('id_pelanggan', Auth::user()->pelanggan->id_pelanggan)->first()
+        : null;
+    $warnaAvatar  = ['bg-secondary', 'bg-primary', 'bg-success'];
+@endphp
+
+<div class="container-fluid testimonial py-5" id="testimoni">
     <div class="container py-5">
         <div class="testimonial-header text-center">
             <h4 class="text-primary fw-bold text-uppercase" style="letter-spacing: 2px;">Testimonial Pelanggan</h4>
-            <h1 class="display-5 mb-5 text-dark fw-bold">Apa Kata Pelanggan Toko Pak Ridwan?</h1>
-        </div>
-        <div class="owl-carousel testimonial-carousel">
-            <div class="testimonial-item img-border-radius bg-light rounded p-4 shadow-sm">
-                <div class="position-relative">
-                    <i class="fa fa-quote-right fa-2x text-secondary position-absolute" style="bottom: 30px; right: 0;"></i>
-                    <div class="mb-4 pb-4 border-bottom border-secondary">
-                        <p class="mb-0">"Buah apel fuji dan jeruk mandor nya segar banget! Diantar tepat waktu ke Rumbai, kemasannya rapi dan buahnya manis semua tanpa ada yang cacat. Recomended banget!"</p>
-                    </div>
-                    <div class="d-flex align-items-center flex-nowrap">
-                        <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center text-white fw-bold me-3" style="width: 60px; height: 60px; font-size: 1.3rem;">
-                            SZ
-                        </div>
-                        <div class="ms-1">
-                            <h5 class="m-0 pb-1-text fw-bold">Syafiqah Zahra</h5>
-                            <p class="m-0 text-muted small">Pelanggan Setia - Sail</p>
-                            <div class="d-flex pe-5 text-warning small">
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <h1 class="display-5 mb-4 text-dark fw-bold">Apa Kata Pelanggan Toko Pak Ridwan?</h1>
 
-            <div class="testimonial-item img-border-radius bg-light rounded p-4 shadow-sm">
-                <div class="position-relative">
-                    <i class="fa fa-quote-right fa-2x text-secondary position-absolute" style="bottom: 30px; right: 0;"></i>
-                    <div class="mb-4 pb-4 border-bottom border-secondary">
-                        <p class="mb-0">"Sangat praktis pesan lewat web Toko Buah Pak Ridwan. Diskonnya langsung kepotong otomatis di keranjang. Pelayanan Pak Ridwan dan kasirnya juga ramah."</p>
-                    </div>
-                    <div class="d-flex align-items-center flex-nowrap">
-                        <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center text-white fw-bold me-3" style="width: 60px; height: 60px; font-size: 1.3rem;">
-                            PS
-                        </div>
-                        <div class="ms-1">
-                            <h5 class="m-0 pb-1-text fw-bold">Puti Salwa</h5>
-                            <p class="m-0 text-muted small">Pelanggan - Rumbai</p>
-                            <div class="d-flex pe-5 text-warning small">
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="testimonial-item img-border-radius bg-light rounded p-4 shadow-sm">
-                <div class="position-relative">
-                    <i class="fa fa-quote-right fa-2x text-secondary position-absolute" style="bottom: 30px; right: 0;"></i>
-                    <div class="mb-4 pb-4 border-bottom border-secondary">
-                        <p class="mb-0">"Parcel buah untuk hantaran acaranya cantik sekali. Buah segar dan warna-warni menarik. Pasti bakal langganan terus di sini."</p>
-                    </div>
-                    <div class="d-flex align-items-center flex-nowrap">
-                        <div class="bg-success rounded-circle d-flex align-items-center justify-content-center text-white fw-bold me-3" style="width: 60px; height: 60px; font-size: 1.3rem;">
-                            ZM
-                        </div>
-                        <div class="ms-1">
-                            <h5 class="m-0 pb-1-text fw-bold">Zulfika Madinatul Ilmi</h5>
-                            <p class="m-0 text-muted small">Pelanggan - Sukajadi</p>
-                            <div class="d-flex pe-5 text-warning small">
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            {{-- Tombol tulis testimoni --}}
+            <div class="mb-5">
+                @guest
+                    <a href="{{ route('login') }}" class="btn btn-primary rounded-pill px-5 py-3 fw-bold text-white shadow">
+                        Masuk untuk Menulis Testimoni <i class="fas fa-sign-in-alt ms-1"></i>
+                    </a>
+                @else
+                    @if($isCustomer)
+                        <button type="button" class="btn btn-primary rounded-pill px-5 py-3 fw-bold text-white shadow"
+                                data-bs-toggle="modal" data-bs-target="#testimoniModal">
+                            {{ $myTesti ? 'Ubah Testimoni Saya' : 'Tulis Testimoni' }} <i class="fas fa-edit ms-1"></i>
+                        </button>
+                    @endif
+                @endguest
             </div>
         </div>
+
+        @if($testimonials->isEmpty())
+            <div class="text-center py-5 bg-light rounded-4 border">
+                <i class="fas fa-comments fa-3x text-secondary mb-3"></i>
+                <p class="text-muted mb-0">Belum ada testimoni. Jadilah yang pertama berbagi pengalaman belanja Anda!</p>
+            </div>
+        @else
+            <div class="owl-carousel testimonial-carousel">
+                @foreach($testimonials as $t)
+                    @php
+                        $inisial = \Illuminate\Support\Str::of($t->nama_tampil)->explode(' ')->filter()->take(2)
+                            ->map(fn($w) => \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($w, 0, 1)))
+                            ->implode('');
+                    @endphp
+                    <div class="testimonial-item img-border-radius bg-light rounded p-4 shadow-sm">
+                        <div class="position-relative">
+                            <i class="fa fa-quote-right fa-2x text-secondary position-absolute" style="bottom: 30px; right: 0;"></i>
+                            <div class="mb-4 pb-4 border-bottom border-secondary">
+                                <p class="mb-0">"{{ $t->isi }}"</p>
+                            </div>
+                            <div class="d-flex align-items-center flex-nowrap">
+                                <div class="{{ $warnaAvatar[$loop->index % 3] }} rounded-circle d-flex align-items-center justify-content-center text-white fw-bold me-3"
+                                     style="width: 60px; height: 60px; font-size: 1.3rem;">
+                                    {{ $inisial }}
+                                </div>
+                                <div class="ms-1">
+                                    <h5 class="m-0 pb-1-text fw-bold">{{ $t->nama_tampil }}</h5>
+                                    <p class="m-0 text-muted small">Pelanggan - {{ $t->created_at->translatedFormat('d M Y') }}</p>
+                                    <div class="d-flex pe-5 small">
+                                        @for($i = 1; $i <= 5; $i++)
+                                            <i class="fas fa-star" style="color: {{ $i <= $t->rating ? '#ffb524' : '#dee2e6' }};"></i>
+                                        @endfor
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
     </div>
 </div>
 <!-- Testimonial Section End -->
+
+{{-- Modal form testimoni (hanya untuk pelanggan yang login) --}}
+@if($isCustomer)
+<div class="modal fade" id="testimoniModal" tabindex="-1" aria-labelledby="testimoniModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form action="{{ route('testimoni.store') }}" method="POST">
+                @csrf
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold" id="testimoniModalLabel">
+                        {{ $myTesti ? 'Ubah Testimoni Anda' : 'Tulis Testimoni Anda' }}
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body">
+                    @if($errors->has('rating') || $errors->has('isi'))
+                        <div class="alert alert-danger small py-2">
+                            @foreach(['rating', 'isi'] as $field)
+                                @error($field) <div>{{ $message }}</div> @enderror
+                            @endforeach
+                        </div>
+                    @endif
+
+                    <label class="form-label fw-bold">Beri penilaian</label>
+                    <div class="star-rating mb-3">
+                        @php $nilai = old('rating', $myTesti->rating ?? 0); @endphp
+                        @for($i = 5; $i >= 1; $i--)
+                            <input type="radio" name="rating" id="bintang-{{ $i }}" value="{{ $i }}" {{ (int) $nilai === $i ? 'checked' : '' }} required>
+                            <label for="bintang-{{ $i }}" title="{{ $i }} bintang"><i class="fas fa-star"></i></label>
+                        @endfor
+                    </div>
+
+                    <label for="isi-testimoni" class="form-label fw-bold">Pengalaman belanja Anda</label>
+                    <textarea name="isi" id="isi-testimoni" rows="4" maxlength="300" class="form-control"
+                              placeholder="Ceritakan kualitas buah, pelayanan, atau pengantarannya..." required>{{ old('isi', $myTesti->isi ?? '') }}</textarea>
+                    <div class="text-end text-muted small mt-1"><span id="hitung-karakter">0</span>/300</div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 text-white fw-bold">
+                        <i class="fas fa-paper-plane me-1"></i> Kirim
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@endif
+@endsection
+
+@section('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Penghitung karakter di form testimoni
+    var teks = document.getElementById('isi-testimoni');
+    var hitung = document.getElementById('hitung-karakter');
+    if (teks && hitung) {
+        var update = function () { hitung.textContent = teks.value.length; };
+        teks.addEventListener('input', update);
+        update();
+    }
+
+    // Buka kembali popup jika validasi gagal
+    @if($errors->has('rating') || $errors->has('isi'))
+        var modalEl = document.getElementById('testimoniModal');
+        if (modalEl) { new bootstrap.Modal(modalEl).show(); }
+    @endif
+});
+</script>
 @endsection

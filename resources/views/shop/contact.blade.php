@@ -3,15 +3,6 @@
 @section('title', 'Tentang & Kontak - Toko Buah Pak Ridwan')
 
 @section('content')
-<!-- Single Page Header start -->
-<div class="container-fluid page-header py-5 single-page-header">
-    <h1 class="text-center text-white display-6 fw-bold">Tentang & Kontak Toko</h1>
-    <ol class="breadcrumb justify-content-center mb-0">
-        <li class="breadcrumb-item"><a href="{{ route('home') }}" class="text-white">Beranda</a></li>
-        <li class="breadcrumb-item active text-white">Kontak</li>
-    </ol>
-</div>
-<!-- Single Page Header End -->
 
 <!-- Contact Start -->
 <div class="container-fluid contact py-5">

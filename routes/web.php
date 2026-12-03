@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\KasirController;
 use App\Http\Controllers\ShopController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\TestimoniController;
 
 /*
 |--------------------------------------------------------------------------
@@ -49,6 +50,10 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::get('/orders/{id}', [ShopController::class, 'orderDetail'])->name('orders.detail');
     Route::post('/orders/{id}/cancel', [ShopController::class, 'cancelOrder'])->name('orders.cancel');
     Route::post('/orders/{id}/pay', [ShopController::class, 'uploadPaymentProof'])->name('orders.pay');
+
+    // Testimoni
+    
+    Route::post('/testimoni', [TestimoniController::class, 'store'])->name('testimoni.store');
 });
 
 // ==========================================================

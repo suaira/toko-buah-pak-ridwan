@@ -3,16 +3,6 @@
 @section('title', 'Checkout Pembelian - Toko Buah Pak Ridwan')
 
 @section('content')
-<!-- Single Page Header start -->
-<div class="container-fluid page-header py-5 single-page-header">
-    <h1 class="text-center text-white display-6 fw-bold">Checkout Pembelian</h1>
-    <ol class="breadcrumb justify-content-center mb-0">
-        <li class="breadcrumb-item"><a href="{{ route('home') }}" class="text-white">Beranda</a></li>
-        <li class="breadcrumb-item"><a href="{{ route('cart') }}" class="text-white">Keranjang</a></li>
-        <li class="breadcrumb-item active text-white">Checkout</li>
-    </ol>
-</div>
-<!-- Single Page Header End -->
 
 <!-- Checkout Page Start -->
 <div class="container-fluid py-5">

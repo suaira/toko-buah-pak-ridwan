@@ -3,16 +3,6 @@
 @section('title', 'Keranjang Belanja - Toko Buah Pak Ridwan')
 
 @section('content')
-<!-- Single Page Header start -->
-<div class="container-fluid page-header py-5 single-page-header">
-    <h1 class="text-center text-white display-6 fw-bold">Keranjang Belanja</h1>
-    <ol class="breadcrumb justify-content-center mb-0">
-        <li class="breadcrumb-item"><a href="{{ route('home') }}" class="text-white">Beranda</a></li>
-        <li class="breadcrumb-item"><a href="{{ route('shop') }}" class="text-white">Katalog Buah</a></li>
-        <li class="breadcrumb-item active text-white">Keranjang</li>
-    </ol>
-</div>
-<!-- Single Page Header End -->
 
 <!-- Cart Page Start -->
 <div class="container-fluid py-5">
@@ -31,6 +21,9 @@
                 <table class="table align-middle text-center mb-0 bg-white">
                     <thead class="bg-primary text-white">
                         <tr>
+                            <th scope="col" class="py-3" style="width: 50px;">
+                                <input type="checkbox" id="check-all" class="cart-check" title="Pilih semua" checked>
+                            </th>
                             <th scope="col" class="py-3">Foto Buah</th>
                             <th scope="col" class="py-3 text-start">Nama Produk</th>
                             <th scope="col" class="py-3">Harga Satuan</th>
@@ -42,23 +35,43 @@
                     </thead>
                     <tbody>
                         @foreach($cartCalculations['items'] as $item)
+                        @php
+                            $melebihiStok = $item['produk']->stok < $item['jumlah'];
+                            $stokHabis = $item['produk']->stok <= 0;
+                        @endphp
                         <tr>
+                            {{-- Checkbox pilih item. Terkirim ke form checkout lewat atribut form="checkout-form" --}}
+                            <td>
+                                <input type="checkbox"
+                                       class="cart-check item-check"
+                                       name="selected_items[]"
+                                       value="{{ $item['cart_id'] }}"
+                                       form="checkout-form"
+                                       data-kotor="{{ $item['subtotal_kotor'] }}"
+                                       data-potongan="{{ $item['potongan'] }}"
+                                       data-bersih="{{ $item['subtotal_setelah_diskon'] }}"
+                                       data-over="{{ $melebihiStok ? 1 : 0 }}"
+                                       checked>
+                            </td>
                             <th scope="row">
                                 <div class="d-flex align-items-center justify-content-center">
                                     @php
                                         $imgUrl = asset('fruitables/img/' . ($item['produk']->gambar ?: 'fruite-item-5.jpg'));
-                                        if (file_exists(public_path('storage/products/' . $item['produk']->gambar))) {
+                                        if ($item['produk']->gambar && file_exists(public_path('storage/products/' . $item['produk']->gambar))) {
                                             $imgUrl = asset('storage/products/' . $item['produk']->gambar);
                                         }
                                     @endphp
                                     <img src="{{ $imgUrl }}" class="img-fluid rounded-circle border shadow-sm" style="width: 75px; height: 75px; object-fit: cover;" alt="{{ $item['produk']->nama_produk }}">
                                 </div>
                             </th>
+
                             <td class="text-start">
                                 <h6 class="mb-0 fw-bold text-dark">{{ $item['produk']->nama_produk }}</h6>
                                 <small class="text-muted">{{ $item['produk']->kategori->nama_kategori ?? 'Buah Segar' }}</small>
-                                @if($item['produk']->stok < $item['jumlah'])
-                                    <div class="text-danger small mt-1"><i class="fas fa-exclamation-triangle"></i> Melebihi sisa stok (stok: {{ $item['produk']->stok }})</div>
+                                @if($stokHabis)
+                                    <div class="text-danger small mt-1"><i class="fas fa-exclamation-triangle"></i> Stok habis, hapus dari keranjang</div>
+                                @elseif($melebihiStok)
+                                    <div class="text-danger small mt-1"><i class="fas fa-exclamation-triangle"></i> Melebihi sisa stok (tersisa {{ floatval($item['produk']->stok) }} {{ $item['produk']->satuan }})</div>
                                 @endif
                             </td>
                             <td>
@@ -66,19 +79,24 @@
                                 <small class="text-muted">/{{ $item['produk']->satuan }}</small>
                             </td>
                             <td>
-                                <form action="{{ route('cart.update') }}" method="POST" class="d-inline-flex justify-content-center align-items-center">
+                                <form action="{{ route('cart.update') }}" method="POST" class="qty-form d-inline-block">
                                     @csrf
                                     <input type="hidden" name="id_keranjang" value="{{ $item['cart_id'] }}">
-                                    <div class="input-group quantity" style="width: 140px;">
-                                        <button type="button" class="btn btn-sm btn-minus rounded-circle bg-light border" onclick="updateQty(this, -1)">
+                                    <div class="qty-box">
+                                        <button type="button" class="qty-btn btn-minus" aria-label="Kurangi jumlah">
                                             <i class="fa fa-minus"></i>
                                         </button>
-                                        <input type="number" name="jumlah" class="form-control form-control-sm text-center border-0 fw-bold qty-input" value="{{ floatval($item['jumlah']) }}" min="1" max="{{ $item['produk']->stok }}" step="1" onchange="this.form.submit()">
-                                        <button type="button" class="btn btn-sm btn-plus rounded-circle bg-light border" onclick="updateQty(this, 1)">
+                                        <input type="number" name="jumlah" class="qty-input"
+                                               value="{{ floatval($item['jumlah']) }}"
+                                               min="1" max="{{ floatval($item['produk']->stok) }}" step="1"
+                                               aria-label="Jumlah beli">
+                                        <button type="button" class="qty-btn btn-plus" aria-label="Tambah jumlah">
                                             <i class="fa fa-plus"></i>
                                         </button>
                                     </div>
-                                    <button type="submit" class="btn btn-sm btn-outline-success ms-2 rounded-circle" title="Perbarui"><i class="fas fa-check"></i></button>
+                                    <div class="text-muted mt-1" style="font-size: 0.75rem;">
+                                        Stok: {{ floatval($item['produk']->stok) }} {{ $item['produk']->satuan }}
+                                    </div>
                                 </form>
                             </td>
                             <td>
@@ -106,7 +124,7 @@
                                 <form action="{{ route('cart.remove', $item['cart_id']) }}" method="POST" onsubmit="return confirm('Hapus buah {{ $item['produk']->nama_produk }} dari keranjang?')">
                                     @csrf
                                     <button type="submit" class="btn btn-md rounded-circle bg-light border text-danger" title="Hapus dari keranjang">
-                                        <i class="fa fa-times"></i>
+                                        <i class="fa fa-trash"></i>
                                     </button>
                                 </form>
                             </td>
@@ -117,31 +135,64 @@
             </div>
 
             <!-- Ringkasan Total & Tombol Checkout -->
-            <div class="row g-4 justify-content-end mt-4">
+            <div class="row g-4 justify-content-between align-items-start mt-4">
+
+                {{-- Kolom kiri: info tambahan --}}
                 <div class="col-lg-6 col-md-12">
-                    <div class="bg-light rounded-4 p-4 border shadow-sm">
-                        <h4 class="fw-bold mb-3 text-dark"><i class="fas fa-tags me-2 text-warning"></i>Informasi Promo Toko</h4>
-                        <p class="text-muted small">
-                            Toko Buah Pak Ridwan menerapkan <strong>Diskon Otomatis</strong>. Jika kuantitas pembelian buah Anda telah memenuhi syarat promo minimal kuantitas yang ditentukan oleh Admin/Pak Ridwan, potongan harga langsung terpotong secara real-time pada keranjang belanja Anda.
-                        </p>
-                        <a href="{{ route('shop') }}" class="btn btn-outline-secondary rounded-pill px-4 py-2 text-dark">
-                            <i class="fas fa-plus me-1"></i> Tambah Buah Lainnya
-                        </a>
+                    @php
+                        $hampirDiskon = collect($cartCalculations['items'])->filter(
+                            fn($i) => $i['promo'] && $i['potongan'] <= 0 && $i['jumlah'] < $i['promo']->min_jumlah
+                        );
+                    @endphp
+
+                    @if($hampirDiskon->isNotEmpty())
+                        <div class="alert alert-warning rounded-4 border-0 shadow-sm mb-4">
+                            <h6 class="fw-bold mb-2"><i class="fas fa-tags me-2"></i>Hampir dapat diskon!</h6>
+                            @foreach($hampirDiskon as $i)
+                                <div class="small mb-1">
+                                    Tambah <strong>{{ floatval($i['promo']->min_jumlah - $i['jumlah']) }} {{ $i['produk']->satuan }}</strong>
+                                    {{ $i['produk']->nama_produk }} lagi untuk diskon
+                                    <strong>{{ floatval($i['promo']->persen_diskon) }}%</strong>.
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+
+                    <div class="bg-light rounded-4 p-4 border shadow-sm mb-4">
+                        <h5 class="fw-bold text-dark mb-3">Sebelum Checkout</h5>
+                        <div class="d-flex mb-3">
+                            <i class="fas fa-box-open text-primary mt-1 me-3"></i>
+                            <div class="small text-muted">Stok buah disisihkan untuk Anda saat pesanan dikonfirmasi oleh toko.</div>
+                        </div>
+                        <div class="d-flex mb-3">
+                            <i class="fas fa-truck text-primary mt-1 me-3"></i>
+                            <div class="small text-muted">Pilih ambil di toko atau diantar saat checkout. Ongkos kirim dihitung otomatis sesuai area.</div>
+                        </div>
+                        <div class="d-flex">
+                            <i class="fas fa-clock text-primary mt-1 me-3"></i>
+                            <div class="small text-muted">Toko buka setiap hari pukul 07.30 - 21.30 WIB.</div>
+                        </div>
                     </div>
+
+                    <a href="{{ route('shop') }}" class="btn btn-outline-secondary rounded-pill px-4 py-2 text-dark">
+                        <i class="fas fa-plus me-1"></i> Tambah Buah Lainnya
+                    </a>
                 </div>
 
+                {{-- Kolom kanan: ringkasan belanja --}}
                 <div class="col-sm-8 col-md-7 col-lg-6 col-xl-5">
                     <div class="bg-light rounded-4 p-4 border shadow-sm">
-                        <h4 class="mb-4 fw-bold text-dark">Ringkasan Belanja</h4>
-                        
+                        <h4 class="mb-1 fw-bold text-dark">Ringkasan Belanja</h4>
+                        <p class="text-muted small mb-4"><span id="jumlah-dipilih">0</span> item dipilih</p>
+
                         <div class="d-flex justify-content-between mb-3 pb-2 border-bottom">
                             <span class="text-muted">Total Subtotal:</span>
-                            <span class="fw-bold text-dark">Rp {{ number_format($cartCalculations['subtotal'], 0, ',', '.') }}</span>
+                            <span class="fw-bold text-dark" id="total-subtotal">Rp {{ number_format($cartCalculations['subtotal'], 0, ',', '.') }}</span>
                         </div>
 
                         <div class="d-flex justify-content-between mb-3 pb-2 border-bottom">
                             <span class="text-success"><i class="fas fa-gift me-1"></i> Total Potongan Promo:</span>
-                            <span class="fw-bold text-success">- Rp {{ number_format($cartCalculations['total_diskon'], 0, ',', '.') }}</span>
+                            <span class="fw-bold text-success" id="total-promo">- Rp {{ number_format($cartCalculations['total_diskon'], 0, ',', '.') }}</span>
                         </div>
 
                         <div class="d-flex justify-content-between mb-3 pb-2 border-bottom">
@@ -151,14 +202,19 @@
 
                         <div class="d-flex justify-content-between my-4 pt-2 border-top">
                             <h5 class="fw-bold mb-0 text-dark">Total Pembayaran:</h5>
-                            <h4 class="fw-bold mb-0 text-primary">Rp {{ number_format($cartCalculations['total_bersih'], 0, ',', '.') }}</h4>
+                            <h4 class="fw-bold mb-0 text-primary" id="total-bayar">Rp {{ number_format($cartCalculations['total_bersih'], 0, ',', '.') }}</h4>
                         </div>
 
-                        <a href="{{ route('checkout') }}" class="btn btn-primary rounded-pill px-4 py-3 text-uppercase text-white fw-bold w-100 shadow">
-                            Lanjut ke Checkout <i class="fas fa-arrow-right ms-2"></i>
-                        </a>
+                        <div id="cart-warning" class="alert alert-danger small py-2 d-none"></div>
+
+                        <form id="checkout-form" action="{{ route('checkout') }}" method="GET">
+                            <button type="submit" id="btn-checkout" class="btn btn-primary rounded-pill px-4 py-3 text-uppercase text-white fw-bold w-100 shadow">
+                                Lanjut ke Checkout <i class="fas fa-arrow-right ms-2"></i>
+                            </button>
+                        </form>
                     </div>
                 </div>
+
             </div>
         @endif
     </div>
@@ -168,15 +224,111 @@
 
 @section('scripts')
 <script>
-    function updateQty(btn, delta) {
-        const input = btn.closest('.input-group').querySelector('.qty-input');
-        const max = parseFloat(input.getAttribute('max')) || 999;
-        let current = parseFloat(input.value) || 1;
-        let nextVal = current + delta;
-        if (nextVal >= 1 && nextVal <= max) {
-            input.value = nextVal;
-            input.form.submit();
-        }
+document.addEventListener('DOMContentLoaded', function () {
+    const checkAll   = document.getElementById('check-all');
+    const items      = () => document.querySelectorAll('.item-check');
+    const STORE_KEY  = 'cart_unchecked';
+    if (!checkAll) return;
+
+    function formatRp(n) { return 'Rp ' + Math.round(n).toLocaleString('id-ID'); }
+
+    /* ---------- Simpan pilihan centang agar tidak reset saat halaman dimuat ulang ---------- */
+    function saveSelection() {
+        try {
+            const unchecked = [...items()].filter(c => !c.checked).map(c => c.value);
+            sessionStorage.setItem(STORE_KEY, JSON.stringify(unchecked));
+        } catch (e) {}
     }
+    function restoreSelection() {
+        try {
+            const unchecked = JSON.parse(sessionStorage.getItem(STORE_KEY) || '[]');
+            items().forEach(c => { if (unchecked.includes(c.value)) c.checked = false; });
+        } catch (e) {}
+    }
+
+    /* ---------- Hitung ringkasan hanya dari item yang dicentang ---------- */
+    function hitungTotal() {
+        let kotor = 0, potongan = 0, bersih = 0, adaMelebihiStok = false;
+        const checked = document.querySelectorAll('.item-check:checked');
+
+        checked.forEach(c => {
+            kotor    += parseFloat(c.dataset.kotor)    || 0;
+            potongan += parseFloat(c.dataset.potongan) || 0;
+            bersih   += parseFloat(c.dataset.bersih)   || 0;
+            if (c.dataset.over === '1') adaMelebihiStok = true;
+        });
+
+        document.getElementById('total-subtotal').textContent = formatRp(kotor);
+        document.getElementById('total-promo').textContent    = '- ' + formatRp(potongan);
+        document.getElementById('total-bayar').textContent    = formatRp(bersih);
+        document.getElementById('jumlah-dipilih').textContent = checked.length;
+
+        // Status checkbox "pilih semua": penuh / setengah / kosong
+        const total = items().length;
+        checkAll.checked = total > 0 && checked.length === total;
+        checkAll.indeterminate = checked.length > 0 && checked.length < total;
+
+        // Tombol checkout nonaktif jika tidak ada pilihan atau ada item melebihi stok
+        const btn  = document.getElementById('btn-checkout');
+        const warn = document.getElementById('cart-warning');
+        let pesan = '';
+        if (checked.length === 0) pesan = 'Pilih minimal satu buah untuk melanjutkan.';
+        else if (adaMelebihiStok) pesan = 'Ada buah terpilih yang jumlahnya melebihi stok. Kurangi jumlahnya dulu.';
+
+        btn.disabled = pesan !== '';
+        warn.textContent = pesan;
+        warn.classList.toggle('d-none', pesan === '');
+    }
+
+    checkAll.addEventListener('change', function () {
+        items().forEach(c => c.checked = checkAll.checked);
+        saveSelection();
+        hitungTotal();
+    });
+    items().forEach(c => c.addEventListener('change', function () {
+        saveSelection();
+        hitungTotal();
+    }));
+
+    /* ---------- Tombol jumlah: +/- dan ketik manual ---------- */
+    const timers = new WeakMap();
+
+    function refreshButtons(box) {
+        const input = box.querySelector('.qty-input');
+        const max = parseFloat(input.max) || 999;
+        const val = parseFloat(input.value) || 1;
+        box.querySelector('.btn-minus').disabled = val <= 1;
+        box.querySelector('.btn-plus').disabled  = val >= max;
+    }
+
+    // Kirim form setelah jeda singkat, jadi klik beruntun hanya memicu satu kali simpan
+    function kirimSetelahJeda(form) {
+        clearTimeout(timers.get(form));
+        timers.set(form, setTimeout(() => { saveSelection(); form.submit(); }, 600));
+    }
+
+    document.querySelectorAll('.qty-form').forEach(form => {
+        const box   = form.querySelector('.qty-box');
+        const input = form.querySelector('.qty-input');
+        const max   = parseFloat(input.max) || 999;
+
+        function setValue(v) {
+            v = Math.min(Math.max(v, 1), max);   // batasi 1 sampai stok
+            input.value = v;
+            refreshButtons(box);
+            kirimSetelahJeda(form);
+        }
+
+        form.querySelector('.btn-minus').addEventListener('click', () => setValue((parseFloat(input.value) || 1) - 1));
+        form.querySelector('.btn-plus').addEventListener('click',  () => setValue((parseFloat(input.value) || 1) + 1));
+        input.addEventListener('change', () => setValue(parseFloat(input.value) || 1));
+        form.addEventListener('submit', saveSelection);
+
+        refreshButtons(box);
+    });
+
+    restoreSelection();
+    hitungTotal();
+});
 </script>
 @endsection

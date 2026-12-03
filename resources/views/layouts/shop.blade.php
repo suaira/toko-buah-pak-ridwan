@@ -79,10 +79,7 @@
             background-size: cover;
         }
         .single-page-header {
-            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url("{{ asset('fruitables/img/cart-page-header-img.jpg') }}");
-            background-position: center center;
-            background-repeat: no-repeat;
-            background-size: cover;
+            
             padding: 100px 0 60px 0;
         }
         .btn-primary {
@@ -103,6 +100,9 @@
         }
         .border-primary {
             border-color: #81c408 !important;
+        }
+        main {
+            padding-top: 40px;
         }
     </style>
     @yield('styles')
@@ -127,7 +127,7 @@
                 </div>
                 <div class="top-link pe-2">
                     @auth
-                        <span class="text-white me-2">Halo, <strong>{{ Auth::user()->name }}</strong> ({{ strtoupper(Auth::user()->role) }})</span>
+                        <span class="text-white me-2">Halo, <strong>{{ Auth::user()->name }}</strong></span>
                     @else
                         <a href="{{ route('login') }}" class="text-white"><small class="text-white mx-2"><i class="fas fa-sign-in-alt me-1"></i> Masuk</small></a>|
                         <a href="{{ route('register') }}" class="text-white"><small class="text-white mx-2"><i class="fas fa-user-plus me-1"></i> Daftar</small></a>
@@ -163,9 +163,6 @@
                         @endauth
                     </div>
                     <div class="d-flex m-3 me-0 align-items-center">
-                        <button class="btn-search btn border border-secondary btn-md-square rounded-circle bg-white me-3" data-bs-toggle="modal" data-bs-target="#searchModal">
-                            <i class="fas fa-search text-primary"></i>
-                        </button>
                         
                         @php
                             $cartCount = 0;
@@ -260,7 +257,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         @endif
-    </div>
+    </div>  
 
     <!-- Main Content -->
     <main>
@@ -294,7 +291,7 @@
                 <div class="col-lg-4 col-md-6">
                     <div class="footer-item">
                         <h4 class="text-light mb-3">Tentang Kami</h4>
-                        <p class="mb-4">Toko Buah Pak Ridwan berdedikasi menyediakan buah-buahan segar terbaik dengan proses sortir higienis setiap hari. Layanan ramah dan harga terjangkau.</p>
+                        <p class="mb-4">Toko Buah Pak Ridwan menyediakan buah-buahan segar terbaik dengan proses sortir higienis setiap hari. Layanan ramah dan harga terjangkau.</p>
                         <a href="{{ route('shop') }}" class="btn border-secondary py-2 px-4 rounded-pill text-primary">Mulai Belanja</a>
                     </div>
                 </div>

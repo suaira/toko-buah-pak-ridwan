@@ -3,16 +3,6 @@
 @section('title', $produk->nama_produk . ' - Toko Buah Pak Ridwan')
 
 @section('content')
-<!-- Single Page Header start -->
-<div class="container-fluid page-header py-5 single-page-header">
-    <h1 class="text-center text-white display-6 fw-bold">Detail Buah</h1>
-    <ol class="breadcrumb justify-content-center mb-0">
-        <li class="breadcrumb-item"><a href="{{ route('home') }}" class="text-white">Beranda</a></li>
-        <li class="breadcrumb-item"><a href="{{ route('shop') }}" class="text-white">Katalog Buah</a></li>
-        <li class="breadcrumb-item active text-white">{{ $produk->nama_produk }}</li>
-    </ol>
-</div>
-<!-- Single Page Header End -->
 
 <!-- Single Product Start -->
 <div class="container-fluid py-5 mt-4">

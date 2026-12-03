@@ -49,16 +49,6 @@
 @endsection
 
 @section('content')
-<!-- Single Page Header start -->
-<div class="container-fluid page-header py-5 single-page-header">
-    <h1 class="text-center text-white display-6 fw-bold">Rincian & Tracking Pesanan</h1>
-    <ol class="breadcrumb justify-content-center mb-0">
-        <li class="breadcrumb-item"><a href="{{ route('home') }}" class="text-white">Beranda</a></li>
-        <li class="breadcrumb-item"><a href="{{ route('orders.my') }}" class="text-white">Pesanan Saya</a></li>
-        <li class="breadcrumb-item active text-white">{{ $order->kode_pesanan }}</li>
-    </ol>
-</div>
-<!-- Single Page Header End -->
 
 <div class="container-fluid py-5">
     <div class="container py-4">

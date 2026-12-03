@@ -16,8 +16,8 @@ class DatabaseSeeder extends Seeder
         // 1. Users
         $admin = DB::table('users')->insertGetId([
             'name' => 'Pak Ridwan (Owner)',
-            'email' => 'admin@tokobuahpakridwan.com',
-            'password' => Hash::make('password'),
+            'email' => 'owner@tokobuahpakridwan.com',
+            'password' => Hash::make('Ridwan123!'),
             'role' => 'admin',
             'aktif' => true,
             'created_at' => now(),
@@ -27,7 +27,7 @@ class DatabaseSeeder extends Seeder
         $kasir = DB::table('users')->insertGetId([
             'name' => 'Siti Kasir',
             'email' => 'kasir@tokobuahpakridwan.com',
-            'password' => Hash::make('password'),
+            'password' => Hash::make('Siti123!'),
             'role' => 'kasir',
             'aktif' => true,
             'created_at' => now(),
@@ -37,7 +37,7 @@ class DatabaseSeeder extends Seeder
         $cust1 = DB::table('users')->insertGetId([
             'name' => 'Syafiqah Zahra',
             'email' => 'pika@gmail.com',
-            'password' => Hash::make('password'),
+            'password' => Hash::make('pika123!'),
             'role' => 'customer',
             'aktif' => true,
             'created_at' => now(),
@@ -47,7 +47,7 @@ class DatabaseSeeder extends Seeder
         $cust2 = DB::table('users')->insertGetId([
             'name' => 'Puti Salwa',
             'email' => 'salwa@gmail.com',
-            'password' => Hash::make('password'),
+            'password' => Hash::make('salwa123!'),
             'role' => 'customer',
             'aktif' => true,
             'created_at' => now(),
@@ -57,7 +57,7 @@ class DatabaseSeeder extends Seeder
         $cust3 = DB::table('users')->insertGetId([
             'name' => 'Zulfika Madinatul Ilmi',
             'email' => 'ilmi@gmail.com',
-            'password' => Hash::make('password'),
+            'password' => Hash::make('ilmi123!'),
             'role' => 'customer',
             'aktif' => true,
             'created_at' => now(),
