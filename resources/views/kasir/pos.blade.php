@@ -13,7 +13,7 @@
                     <div class="col-md-7">
                         <div class="input-group">
                             <span class="input-group-text bg-light"><i class="fas fa-search text-muted"></i></span>
-                            <input type="text" id="posSearch" class="form-control" placeholder="Ketik nama buah untuk filter cepat..." onkeyup="filterFruit()">
+                            <input type="text" id="posSearch" class="form-control" placeholder="Ketik nama buah untuk filter cepat..." onkeyup="filterFruit()" autocomplete="off">
                         </div>
                     </div>
                     <div class="col-md-5 text-end">
@@ -69,12 +69,14 @@
                 </button>
             </div>
 
-            <form action="{{ route('kasir.pos.post') }}" method="POST" id="posForm">
+            <!-- Tambahan autocomplete="off" pada form -->
+            <form action="{{ route('kasir.pos.post') }}" method="POST" id="posForm" autocomplete="off">
                 @csrf
                 <div class="card-body p-4">
                     <div class="mb-3">
                         <label class="form-label small fw-bold text-muted">Nama Pembeli (Opsional):</label>
-                        <input type="text" name="nama_pembeli" class="form-control form-control-sm" placeholder="Pelanggan Offline">
+                        <!-- Tambahan autocomplete="off" pada input nama -->
+                        <input type="text" name="nama_pembeli" id="posNamaPembeli" class="form-control form-control-sm" placeholder="Pelanggan Offline" autocomplete="off">
                     </div>
 
                     <!-- Item List -->
@@ -110,7 +112,7 @@
                                 <i class="fas fa-money-bill-wave me-1"></i> Tunai (Cash)
                             </label>
 
-                            <input type="radio" class="btn-check" name="metode_bayar" id="posPayTransfer" value="transfer" onchange="calculateChange()">
+                            <input type="radio" class="btn-check" name="metode_bayar" id="posPayTransfer" value="qris" onchange="calculateChange()">
                             <label class="btn btn-outline-primary flex-grow-1 fw-bold btn-sm py-2" for="posPayTransfer">
                                 <i class="fas fa-qrcode me-1"></i> QRIS / Transfer
                             </label>
@@ -120,7 +122,7 @@
                     <!-- Input Uang Diterima & Kembalian -->
                     <div class="mb-3">
                         <label class="form-label small fw-bold text-muted">Uang Diterima (Rp):</label>
-                        <input type="number" name="nominal_bayar" id="posNominalBayar" class="form-control form-control-lg fw-bold text-success fs-4" placeholder="0" onkeyup="calculateChange()" required>
+                        <input type="number" name="nominal_bayar" id="posNominalBayar" class="form-control form-control-lg fw-bold text-success fs-4" placeholder="0" onkeyup="calculateChange()" required autocomplete="off">
                     </div>
 
                     <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded-3 mb-4 border">
@@ -192,8 +194,14 @@
     }
 
     function clearPos() {
-        posItems = {};
-        renderPos();
+        posItems = {}; // Kosongkan keranjang
+        
+        // Reset form secara manual agar auto-fill browser tidak muncul
+        document.getElementById('posNamaPembeli').value = '';
+        document.getElementById('posNominalBayar').value = '';
+        document.getElementById('posPayTunai').checked = true;
+        
+        renderPos(); // Perbarui tampilan
     }
 
     function renderPos() {
@@ -257,7 +265,7 @@
         document.getElementById('posDiskonText').innerText = '- Rp ' + totalDiskon.toLocaleString('id-ID');
         document.getElementById('posGrandTotalText').innerText = 'Rp ' + grandTotal.toLocaleString('id-ID');
 
-        // Set nominal uang default jika transfer
+        // Set nominal uang default jika transfer / qris
         if (document.getElementById('posPayTransfer').checked) {
             document.getElementById('posNominalBayar').value = grandTotal;
         }

@@ -127,8 +127,10 @@
         /* CSS KHUSUS UNTUK CETAK (PRINT)            */
         /* ========================================= */
         @media print {
+
             /* Sembunyikan sidebar dan topbar */
-            .sidebar, .topbar {
+            .sidebar,
+            .topbar {
                 display: none !important;
             }
 
@@ -172,6 +174,7 @@
             </div>
 
             <!-- Menu Navigasi -->
+            <!-- Menu Navigasi -->
             <div class="nav flex-column mt-3">
 
                 <a href="{{ route('kasir.dashboard') }}"
@@ -183,7 +186,7 @@
                 <a href="{{ route('kasir.orders') }}"
                     class="nav-link {{ request()->routeIs('kasir.orders*') ? 'active' : '' }}">
                     <i class="fas fa-clipboard-list"></i>
-                    Pesanan Online
+                    Pesanan Masuk
 
                     @php
                         $waitingCount = \App\Models\Pesanan::where('status', 'menunggu')->count();
@@ -199,25 +202,25 @@
                 <a href="{{ route('kasir.pos') }}"
                     class="nav-link {{ request()->routeIs('kasir.pos*') ? 'active' : '' }}">
                     <i class="fas fa-cash-register"></i>
-                    Kasir POS Toko
+                    Transaksi Kasir
                 </a>
 
                 <a href="{{ route('kasir.payments') }}"
                     class="nav-link {{ request()->routeIs('kasir.payments*') ? 'active' : '' }}">
                     <i class="fas fa-credit-card"></i>
-                    Validasi Bayar
+                    Verifikasi Pembayaran
                 </a>
 
                 <a href="{{ route('kasir.stocks') }}"
                     class="nav-link {{ request()->routeIs('kasir.stocks*') ? 'active' : '' }}">
                     <i class="fas fa-boxes"></i>
-                    Pantau Stok & Promo
+                    Stok & Promo Buah
                 </a>
 
                 <a href="{{ route('kasir.daily-report') }}"
                     class="nav-link {{ request()->routeIs('kasir.daily-report*') ? 'active' : '' }}">
                     <i class="fas fa-chart-line"></i>
-                    Rekap Tutup Kasir
+                    Laporan Penjualan
                 </a>
 
             </div>
@@ -275,7 +278,7 @@
             <!-- Tombol berdasarkan halaman -->
             <div class="d-flex align-items-center gap-3">
 
-                
+
 
                 {{-- Tombol Profil hanya di Dashboard --}}
                 @if(request()->routeIs('kasir.dashboard'))

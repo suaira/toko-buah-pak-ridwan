@@ -7,91 +7,21 @@
 <style>
     /* CSS KHUSUS UNTUK CETAK (PRINT) */
     @media print {
-        /* Sembunyikan UI web */
-        .no-print, .btn, .dropdown, .alert, .sidebar, .topbar, header, footer {
-            display: none !important;
-        }
-        
-        /* Pengaturan halaman kertas */
-        @page {
-            size: auto;
-            margin: 15mm;
-        }
-
-        body, html {
-            margin: 0 !important;
-            padding: 0 !important;
-            background: #fff !important;
-            font-family: Arial, Helvetica, sans-serif !important;
-            color: #333 !important;
-            -webkit-print-color-adjust: exact;
-        }
-        
-        .main-content {
-            margin: 0 !important;
-            padding: 0 !important;
-        }
-
-        /* Area Struk */
-        .print-area {
-            width: 100% !important;
-            max-width: 700px !important;
-            margin: 0 auto !important;
-        }
-
-        .card, .card-body {
-            border: none !important;
-            box-shadow: none !important;
-            background: transparent !important;
-            padding: 0 !important;
-            margin: 0 !important;
-        }
-
-        /* Pengaturan Tabel */
-        table {
-            width: 100% !important;
-            margin-bottom: 0 !important;
-            border-collapse: collapse !important;
-            table-layout: fixed !important;
-        }
-        
-        th, td {
-            padding: 10px 0 !important;
-            border: none !important;
-            font-size: 14px !important;
-        }
-
-        /* Garis Pemisah */
-        .invoice-hr {
-            border-top: 2px solid #81c408 !important; /* Hijau Daun */
-            margin: 20px 0 !important;
-        }
-        .invoice-hr-light {
-            border-top: 1px solid #e0e0e0 !important;
-            margin: 15px 0 !important;
-        }
-        .border-bottom-dashed {
-            border-bottom: 1px solid #e0e0e0 !important;
-        }
-
-        /* Warna Teks Sesuai Web */
-        .text-primary-green {
-            color: #81c408 !important; /* Hijau Daun */
-        }
-        .text-dark-bold {
-            font-weight: bold !important;
-            color: #111 !important;
-        }
-        .text-muted-print {
-            color: #666 !important;
-        }
-        
-        /* Kotak Lunas */
-        .badge-lunas {
-            background-color: #198754 !important; /* Hijau Gelap */
-            color: #fff !important;
-            border-radius: 4px;
-        }
+        .no-print, .btn, .dropdown, .alert, .sidebar, .topbar, header, footer { display: none !important; }
+        @page { size: auto; margin: 15mm; }
+        body, html { margin: 0 !important; padding: 0 !important; background: #fff !important; font-family: Arial, Helvetica, sans-serif !important; color: #333 !important; -webkit-print-color-adjust: exact; }
+        .main-content { margin: 0 !important; padding: 0 !important; }
+        .print-area { width: 100% !important; max-width: 700px !important; margin: 0 auto !important; }
+        .card, .card-body { border: none !important; box-shadow: none !important; background: transparent !important; padding: 0 !important; margin: 0 !important; }
+        table { width: 100% !important; margin-bottom: 0 !important; border-collapse: collapse !important; table-layout: fixed !important; }
+        th, td { padding: 10px 0 !important; border: none !important; font-size: 14px !important; }
+        .invoice-hr { border-top: 2px solid #81c408 !important; margin: 20px 0 !important; }
+        .invoice-hr-light { border-top: 1px solid #e0e0e0 !important; margin: 15px 0 !important; }
+        .border-bottom-dashed { border-bottom: 1px solid #e0e0e0 !important; }
+        .text-primary-green { color: #81c408 !important; }
+        .text-dark-bold { font-weight: bold !important; color: #111 !important; }
+        .text-muted-print { color: #666 !important; }
+        .badge-lunas { background-color: #198754 !important; color: #fff !important; border-radius: 4px; }
     }
 </style>
 @endsection
@@ -220,7 +150,6 @@
                     <div class="card-body p-0">
                         <div class="table-responsive">
                             <table class="table align-middle mb-0">
-                                <!-- Mengatur Lebar Kolom agar Sejajar Sempurna -->
                                 <colgroup class="d-none d-print-table-column-group">
                                     <col style="width: 40%;">
                                     <col style="width: 15%;">
@@ -247,7 +176,6 @@
                                 <tbody>
                                     @forelse($order->details as $item)
                                         <tr class="border-bottom-dashed">
-                                            <!-- Web & Print bersamaan -->
                                             <td class="ps-4 print-ps-0 text-start">
                                                 <div class="fw-bold text-dark">{{ $item->produk->nama_produk ?? 'Buah' }}</div>
                                                 <small class="text-muted d-print-none">{{ $item->produk->kategori->nama_kategori ?? 'Buah' }}</small>
@@ -412,24 +340,8 @@
                         <div class="alert alert-secondary small py-2 mb-4">Customer belum mengunggah foto bukti transfer.</div>
                     @endif
 
-                    @if($order->pembayaran && $order->sumber !== 'toko' && $order->sumber !== 'pos')
-                        <div class="d-grid gap-2 mt-4">
-                            @if($order->pembayaran->status !== 'lunas')
-                                <form action="{{ route('kasir.payments.status', $order->pembayaran->id_pembayaran) }}" method="POST">
-                                    @csrf
-                                    <input type="hidden" name="status" value="lunas">
-                                    <button type="submit" class="btn btn-success w-100 py-2 rounded-pill fw-bold text-white shadow-sm"><i class="fas fa-check-circle me-1"></i> Konfirmasi Lunas</button>
-                                </form>
-                            @endif
-                            @if($order->pembayaran->status !== 'ditolak')
-                                <form action="{{ route('kasir.payments.status', $order->pembayaran->id_pembayaran) }}" method="POST" onsubmit="return confirm('Tolak pembayaran ini?')">
-                                    @csrf
-                                    <input type="hidden" name="status" value="ditolak">
-                                    <button type="submit" class="btn btn-outline-danger w-100 py-2 rounded-pill"><i class="fas fa-times-circle me-1"></i> Tolak Pembayaran</button>
-                                </form>
-                            @endif
-                        </div>
-                    @endif
+                    <!-- TOMBOL AKSI PEMBAYARAN SUDAH DIHAPUS DARI SINI -->
+                    
                 </div>
             </div>
 
