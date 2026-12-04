@@ -20,6 +20,7 @@
                 <select name="metode" class="form-select" onchange="this.form.submit()">
                     <option value="">-- Semua Metode --</option>
                     <option value="transfer" {{ request('metode') == 'transfer' ? 'selected' : '' }}>Transfer Bank</option>
+                    <option value="qris" {{ request('metode') == 'qris' ? 'selected' : '' }}>QRIS</option>
                     <option value="cod" {{ request('metode') == 'cod' ? 'selected' : '' }}>COD (Bayar di Tempat)</option>
                     <option value="tunai" {{ request('metode') == 'tunai' ? 'selected' : '' }}>Tunai di Toko</option>
                 </select>
@@ -57,7 +58,7 @@
                             <small class="text-muted">{{ $p->pesanan->pelanggan->no_hp ?? '-' }}</small>
                         </td>
                         <td>
-                            <span class="badge {{ $p->metode == 'transfer' ? 'bg-primary' : 'bg-success' }} text-uppercase">
+                            <span class="badge {{ $p->metode == 'transfer' || $p->metode == 'qris' ? 'bg-primary' : 'bg-success' }} text-uppercase">
                                 {{ $p->metode }}
                             </span>
                         </td>
@@ -82,6 +83,8 @@
                                                 <img src="{{ asset('storage/transfer_proofs/' . $p->bukti_transfer) }}" class="img-fluid rounded border shadow-sm mb-3" style="max-height: 400px;" alt="Bukti Transfer">
                                                 <div class="fw-bold text-dark">Nominal Tagihan: Rp {{ number_format($p->jumlah_bayar, 0, ',', '.') }}</div>
                                             </div>
+                                            <!-- Modal Footer disembunyikan jika sudah lunas -->
+                                            @if($p->status === 'menunggu')
                                             <div class="modal-footer bg-light d-flex justify-content-between">
                                                 <form action="{{ route('kasir.payments.status', $p->id_pembayaran) }}" method="POST">
                                                     @csrf
@@ -98,6 +101,7 @@
                                                     </button>
                                                 </form>
                                             </div>
+                                            @endif
                                         </div>
                                     </div>
                                 </div>
@@ -114,23 +118,32 @@
                             <small class="text-muted">{{ $p->kasir->name ?? '-' }}</small>
                         </td>
                         <td class="text-end pe-3">
-                            @if($p->status !== 'lunas')
-                                <form action="{{ route('kasir.payments.status', $p->id_pembayaran) }}" method="POST" class="d-inline">
-                                    @csrf
-                                    <input type="hidden" name="status" value="lunas">
-                                    <button type="submit" class="btn btn-sm btn-success text-white rounded-pill px-3 fw-bold" title="Konfirmasi Lunas">
-                                        <i class="fas fa-check"></i> Lunas
-                                    </button>
-                                </form>
-                            @endif
-                            @if($p->status !== 'ditolak')
-                                <form action="{{ route('kasir.payments.status', $p->id_pembayaran) }}" method="POST" class="d-inline" onsubmit="return confirm('Tolak pembayaran ini?')">
-                                    @csrf
-                                    <input type="hidden" name="status" value="ditolak">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3" title="Tolak">
-                                        <i class="fas fa-times"></i> Tolak
-                                    </button>
-                                </form>
+                            <!-- LOGIKA BARU: Cek apakah dari Toko/POS atau belum lunas -->
+                            @if($p->pesanan->sumber === 'toko' || $p->pesanan->sumber === 'pos' || $p->status === 'lunas')
+                                <!-- Jika dari Toko atau sudah Lunas, HANYA tampilkan tombol Detail (Tidak ada aksi ubah status) -->
+                                <a href="{{ route('kasir.orders.detail', $p->id_pesanan) }}" class="btn btn-sm btn-light border rounded-pill px-3 text-muted" title="Lihat Detail">
+                                    <i class="fas fa-eye"></i> Detail
+                                </a>
+                            @else
+                                <!-- Jika Pesanan Online & Belum Lunas, Tampilkan Tombol Aksi -->
+                                @if($p->status !== 'lunas')
+                                    <form action="{{ route('kasir.payments.status', $p->id_pembayaran) }}" method="POST" class="d-inline">
+                                        @csrf
+                                        <input type="hidden" name="status" value="lunas">
+                                        <button type="submit" class="btn btn-sm btn-success text-white rounded-pill px-3 fw-bold" title="Konfirmasi Lunas">
+                                            <i class="fas fa-check"></i> Validasi
+                                        </button>
+                                    </form>
+                                @endif
+                                @if($p->status !== 'ditolak')
+                                    <form action="{{ route('kasir.payments.status', $p->id_pembayaran) }}" method="POST" class="d-inline" onsubmit="return confirm('Tolak pembayaran ini?')">
+                                        @csrf
+                                        <input type="hidden" name="status" value="ditolak">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3" title="Tolak">
+                                            <i class="fas fa-times"></i> Tolak
+                                        </button>
+                                    </form>
+                                @endif
                             @endif
                         </td>
                     </tr>

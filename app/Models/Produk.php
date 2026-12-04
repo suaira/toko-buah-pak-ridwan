@@ -12,6 +12,9 @@ class Produk extends Model
     protected $table = 'produk';
     protected $primaryKey = 'id_produk';
 
+    // Batas stok dianggap "menipis" (sama dengan peringatan di dashboard admin)
+    public const BATAS_MENIPIS = 10;
+
     protected $fillable = [
         'id_kategori',
         'nama_produk',
@@ -70,5 +73,69 @@ class Produk extends Model
         }
 
         return $promo;
+    }
+
+    /**
+     * Status stok otomatis (tidak perlu disimpan di database).
+     * Dipakai di Blade: $produk->is_habis, $produk->status_stok, dst.
+     */
+    public function getIsHabisAttribute(): bool
+    {
+        return $this->stok <= 0;
+    }
+
+    public function getIsMenipisAttribute(): bool
+    {
+        return $this->stok > 0 && $this->stok <= self::BATAS_MENIPIS;
+    }
+
+    public function getStatusStokAttribute(): string
+    {
+        if ($this->is_habis) {
+            return 'habis';
+        }
+
+        return $this->is_menipis ? 'menipis' : 'tersedia';
+    }
+
+    public function getStatusStokLabelAttribute(): string
+    {
+        return match ($this->status_stok) {
+            'habis' => 'HABIS',
+            'menipis' => 'MENIPIS',
+            default => 'TERSEDIA',
+        };
+    }
+
+    public function getStatusStokBadgeAttribute(): string
+    {
+        return match ($this->status_stok) {
+            'habis' => 'badge bg-danger',
+            'menipis' => 'badge bg-warning text-dark',
+            default => 'badge bg-success',
+        };
+    }
+
+    /**
+     * URL foto produk yang aman: kalau foto kosong atau file tidak ada,
+     * otomatis memakai gambar cadangan (tidak jadi gambar rusak).
+     */
+    public function getFotoUrlAttribute(): string
+    {
+        $cadangan = asset('fruitables/img/fruite-item-5.jpg');
+
+        if (empty($this->gambar)) {
+            return $cadangan;
+        }
+
+        if (is_file(public_path('storage/products/' . $this->gambar))) {
+            return asset('storage/products/' . $this->gambar);
+        }
+
+        if (is_file(public_path('fruitables/img/' . $this->gambar))) {
+            return asset('fruitables/img/' . $this->gambar);
+        }
+
+        return $cadangan;
     }
 }

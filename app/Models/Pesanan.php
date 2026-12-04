@@ -12,6 +12,9 @@ class Pesanan extends Model
     protected $table = 'pesanan';
     protected $primaryKey = 'id_pesanan';
 
+    // Batas waktu (menit) sebelum pesanan online dianggap terlambat dikonfirmasi
+    public const BATAS_MENIT = 30;
+
     protected $fillable = [
         'kode_pesanan',
         'id_pelanggan',
@@ -61,6 +64,22 @@ class Pesanan extends Model
     public function pembayaran()
     {
         return $this->hasOne(Pembayaran::class, 'id_pesanan', 'id_pesanan');
+    }
+
+    // Dipakai di controller: Pesanan::terlambat()->count()
+    public function scopeTerlambat($query)
+    {
+        return $query->where('status', 'menunggu')
+            ->where('sumber', 'online')
+            ->where('created_at', '<', now()->subMinutes(self::BATAS_MENIT));
+    }
+
+    // Dipakai di Blade: $order->is_terlambat
+    public function getIsTerlambatAttribute(): bool
+    {
+        return $this->sumber === 'online'
+            && $this->status === 'menunggu'
+            && $this->created_at->lt(now()->subMinutes(self::BATAS_MENIT));
     }
 
     public function getStatusBadgeAttribute(): string
