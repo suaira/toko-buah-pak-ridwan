@@ -16,9 +16,6 @@
                             <input type="text" id="posSearch" class="form-control" placeholder="Ketik nama buah untuk filter cepat..." onkeyup="filterFruit()" autocomplete="off">
                         </div>
                     </div>
-                    <div class="col-md-5 text-end">
-                        <span class="text-muted small">Klik buah untuk menambahkan ke kasir</span>
-                    </div>
                 </div>
 
                 <div class="row g-3" id="fruitGrid" style="max-height: 650px; overflow-y: auto;">
@@ -69,13 +66,11 @@
                 </button>
             </div>
 
-            <!-- Tambahan autocomplete="off" pada form -->
             <form action="{{ route('kasir.pos.post') }}" method="POST" id="posForm" autocomplete="off">
                 @csrf
                 <div class="card-body p-4">
                     <div class="mb-3">
                         <label class="form-label small fw-bold text-muted">Nama Pembeli (Opsional):</label>
-                        <!-- Tambahan autocomplete="off" pada input nama -->
                         <input type="text" name="nama_pembeli" id="posNamaPembeli" class="form-control form-control-sm" placeholder="Pelanggan Offline" autocomplete="off">
                     </div>
 
@@ -107,12 +102,12 @@
                     <div class="mb-3">
                         <label class="form-label small fw-bold text-muted">Metode Pembayaran:</label>
                         <div class="d-flex gap-2">
-                            <input type="radio" class="btn-check" name="metode_bayar" id="posPayTunai" value="tunai" checked onchange="calculateChange()">
+                            <input type="radio" class="btn-check" name="metode_bayar" id="posPayTunai" value="tunai" checked onchange="togglePaymentMethod()">
                             <label class="btn btn-outline-success flex-grow-1 fw-bold btn-sm py-2" for="posPayTunai">
                                 <i class="fas fa-money-bill-wave me-1"></i> Tunai (Cash)
                             </label>
 
-                            <input type="radio" class="btn-check" name="metode_bayar" id="posPayTransfer" value="qris" onchange="calculateChange()">
+                            <input type="radio" class="btn-check" name="metode_bayar" id="posPayTransfer" value="qris" onchange="togglePaymentMethod()">
                             <label class="btn btn-outline-primary flex-grow-1 fw-bold btn-sm py-2" for="posPayTransfer">
                                 <i class="fas fa-qrcode me-1"></i> QRIS / Transfer
                             </label>
@@ -142,7 +137,7 @@
 
 @section('scripts')
 <script>
-    let posItems = {}; // { id: { name, price, unit, stock, promoPercent, promoMin, qty } }
+    let posItems = {}; 
 
     function filterFruit() {
         const query = document.getElementById('posSearch').value.toLowerCase();
@@ -194,19 +189,16 @@
     }
 
     function clearPos() {
-        posItems = {}; // Kosongkan keranjang
-        
-        // Reset form secara manual agar auto-fill browser tidak muncul
+        posItems = {}; 
         document.getElementById('posNamaPembeli').value = '';
         document.getElementById('posNominalBayar').value = '';
         document.getElementById('posPayTunai').checked = true;
-        
-        renderPos(); // Perbarui tampilan
+        togglePaymentMethod(); // Kembalikan ke kondisi awal (Tunai)
+        renderPos(); 
     }
 
     function renderPos() {
         const container = document.getElementById('posItemList');
-        const emptyNotice = document.getElementById('emptyPosNotice');
         const keys = Object.keys(posItems);
 
         if (keys.length === 0) {
@@ -250,7 +242,6 @@
                         <span class="ms-3 fw-bold text-dark text-end" style="min-width: 75px;">Rp ${netSubtotal.toLocaleString('id-ID')}</span>
                     </div>
 
-                    <!-- Hidden input for form submission -->
                     <input type="hidden" name="items[${index}][id_produk]" value="${item.id}">
                     <input type="hidden" name="items[${index}][jumlah]" value="${item.qty}">
                 </div>
@@ -265,12 +256,33 @@
         document.getElementById('posDiskonText').innerText = '- Rp ' + totalDiskon.toLocaleString('id-ID');
         document.getElementById('posGrandTotalText').innerText = 'Rp ' + grandTotal.toLocaleString('id-ID');
 
-        // Set nominal uang default jika transfer / qris
-        if (document.getElementById('posPayTransfer').checked) {
-            document.getElementById('posNominalBayar').value = grandTotal;
-        }
-
         document.getElementById('btnSubmitPos').disabled = false;
+        
+        // Panggil pengecekan pembayaran (QRIS/Tunai)
+        togglePaymentMethod();
+    }
+
+    // FUNGSI BARU UNTUK MENGATUR INPUT SAAT QRIS / TUNAI
+    function togglePaymentMethod() {
+        const isQris = document.getElementById('posPayTransfer').checked;
+        const inputBayar = document.getElementById('posNominalBayar');
+        const grandTotalText = document.getElementById('posGrandTotalText').innerText.replace(/[^0-9]/g, '');
+        const grandTotal = parseFloat(grandTotalText) || 0;
+
+        if (isQris && grandTotal > 0) {
+            // Jika QRIS, otomatis isi nominal pas dan kunci inputnya (readonly)
+            inputBayar.value = grandTotal;
+            inputBayar.readOnly = true;
+            inputBayar.classList.add('bg-light');
+        } else {
+            // Jika Tunai, kosongkan dan buka kunci inputnya
+            inputBayar.readOnly = false;
+            inputBayar.classList.remove('bg-light');
+            if(!isQris && inputBayar.value == grandTotal) {
+                 inputBayar.value = ''; // kosongkan jika sebelumnya diisi otomatis
+            }
+        }
+        
         calculateChange();
     }
 
