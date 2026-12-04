@@ -109,7 +109,7 @@
 
                             <input type="radio" class="btn-check" name="metode_bayar" id="posPayTransfer" value="qris" onchange="togglePaymentMethod()">
                             <label class="btn btn-outline-primary flex-grow-1 fw-bold btn-sm py-2" for="posPayTransfer">
-                                <i class="fas fa-qrcode me-1"></i> QRIS / Transfer
+                                <i class="fas fa-qrcode me-1"></i> QRIS
                             </label>
                         </div>
                     </div>
@@ -124,6 +124,16 @@
                         <span class="fw-bold text-muted small">Kembalian:</span>
                         <h5 class="fw-bold text-dark mb-0" id="posKembalianText">Rp 0</h5>
                     </div>
+
+                    <!-- ========================================== -->
+                    <!-- GAMBAR BARCODE QRIS (Hanya muncul saat pilih QRIS) -->
+                    <!-- ========================================== -->
+                    <div id="qrisContainer" class="text-center mb-4" style="display: none;">
+                        <p class="text-muted small fw-bold mb-2">Silakan Scan QRIS untuk Membayar:</p>
+                        <!-- Pastikan gambar qris-toko.png ada di public/img/ -->
+                        <img src="{{ asset('storage/img/qris-toko.png') }}" alt="QRIS Toko" class="img-fluid rounded border shadow-sm" style="max-height: 250px; width: 100%; object-fit: contain;">
+                    </div>
+                    <!-- ========================================== -->
 
                     <button type="submit" id="btnSubmitPos" class="btn btn-success w-100 py-3 rounded-pill fw-bold text-white shadow fs-5" disabled>
                         <i class="fas fa-check-circle me-2"></i> Proses & Selesaikan Transaksi
@@ -262,10 +272,11 @@
         togglePaymentMethod();
     }
 
-    // FUNGSI BARU UNTUK MENGATUR INPUT SAAT QRIS / TUNAI
+    // FUNGSI UNTUK MENGATUR INPUT DAN BARCODE SAAT QRIS / TUNAI
     function togglePaymentMethod() {
         const isQris = document.getElementById('posPayTransfer').checked;
         const inputBayar = document.getElementById('posNominalBayar');
+        const qrisContainer = document.getElementById('qrisContainer');
         const grandTotalText = document.getElementById('posGrandTotalText').innerText.replace(/[^0-9]/g, '');
         const grandTotal = parseFloat(grandTotalText) || 0;
 
@@ -274,6 +285,9 @@
             inputBayar.value = grandTotal;
             inputBayar.readOnly = true;
             inputBayar.classList.add('bg-light');
+            
+            // Tampilkan gambar barcode QRIS
+            qrisContainer.style.display = 'block';
         } else {
             // Jika Tunai, kosongkan dan buka kunci inputnya
             inputBayar.readOnly = false;
@@ -281,6 +295,9 @@
             if(!isQris && inputBayar.value == grandTotal) {
                  inputBayar.value = ''; // kosongkan jika sebelumnya diisi otomatis
             }
+
+            // Sembunyikan gambar barcode QRIS
+            qrisContainer.style.display = 'none';
         }
         
         calculateChange();
