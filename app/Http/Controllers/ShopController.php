@@ -11,6 +11,7 @@ use App\Models\Pesanan;
 use App\Models\Produk;
 use App\Models\Promo;
 use App\Models\RiwayatStok;
+use App\Support\StoreInfo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -30,7 +31,6 @@ class ShopController extends Controller
         $featuredProducts = Produk::with(['kategori', 'promos'])
             ->where('aktif', 1)
             ->latest()
-            ->take(8)
             ->get();
 
         $activePromos = Promo::with('produk')
@@ -517,11 +517,13 @@ class ShopController extends Controller
     }
 
     /**
-     * Kontak & Lokasi Toko
+     * Tentang & Kontak Toko
      */
     public function contact()
     {
-        return view('shop.contact');
+        $storeInfo = StoreInfo::all();
+
+        return view('shop.contact', compact('storeInfo'));
     }
 
     /**

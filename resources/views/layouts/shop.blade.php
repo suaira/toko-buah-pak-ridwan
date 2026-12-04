@@ -123,12 +123,44 @@
         main {
             padding-top: 40px;
         }
+        .topbar {
+            padding: 12px 26px !important;
+            border-radius: 50px !important;
+        }
+        .topbar .top-info,
+        .topbar .top-link {
+            line-height: 1.4 !important;
+            letter-spacing: 0.2px !important;
+            font-size: 13px !important;
+        }
+        .topbar .top-info {
+            min-width: 0;
+            gap: 14px;
+            flex-wrap: nowrap;
+        }
+        .topbar .top-info-address {
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .topbar .top-info-item,
+        .topbar .top-link {
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
     </style>
 
     @yield('styles')
 </head>
 
 <body>
+    @php
+        $shopStoreInfo = \App\Support\StoreInfo::all();
+        $shopWhatsappUrl = \App\Support\StoreInfo::whatsappUrl($shopStoreInfo['telepon']);
+    @endphp
 
     <!-- Spinner Start -->
     <div id="spinner"
@@ -143,30 +175,15 @@
 
         <!-- Topbar -->
         <div class="container topbar bg-primary d-none d-lg-block">
-            <div class="d-flex justify-content-between">
-                <div class="top-info ps-2">
-                    <small class="me-3 text-white">
-                        <i class="fas fa-map-marker-alt me-2 text-secondary"></i>
-                        Jl. Umban Sari / Sail, Pekanbaru, Riau
-                    </small>
-
-                    <small class="me-3 text-white">
-                        <i class="fas fa-phone-alt me-2 text-secondary"></i>
-                        +62 812-3456-7890
-                    </small>
-
-                    <small class="text-white">
-                        <i class="fas fa-clock me-2 text-secondary"></i>
-                        Buka Setiap Hari: 07.30 - 21.30 WIB
-                    </small>
+            <div class="d-flex justify-content-between align-items-center gap-3">
+                <div class="top-info ps-1">
+                    <small class="text-white top-info-address" title="{{ $shopStoreInfo['alamat'] }}"><i class="fas fa-map-marker-alt me-1 text-secondary"></i> {{ $shopStoreInfo['alamat'] }}</small>
+                    <small class="text-white top-info-item"><i class="fas fa-phone-alt me-1 text-secondary"></i> {{ $shopStoreInfo['telepon'] }}</small>
+                    <small class="text-white top-info-item"><i class="fas fa-clock me-1 text-secondary"></i> {{ $shopStoreInfo['jam_operasional'] }}</small>
                 </div>
-
-                <div class="top-link pe-2">
+                <div class="top-link pe-1">
                     @auth
-                        <span class="text-white me-2">
-                            Halo, <strong>{{ Auth::user()->name }}</strong>
-                            ({{ strtoupper(Auth::user()->role) }})
-                        </span>
+                        <span class="text-white">Halo, <strong>{{ Auth::user()->name }}</strong> ({{ strtoupper(Auth::user()->role) }})</span>
                     @else
                         <a href="{{ route('login') }}" class="text-white">
                             <small class="text-white mx-2">
@@ -228,17 +245,30 @@
                     <div class="d-flex m-3 me-0 align-items-center">
                         
                         @php
-                            $cartCount = 0;
-                            if (Auth::check() && Auth::user()->isCustomer() && Auth::user()->pelanggan) {
-                                $cartCount = \App\Models\Keranjang::where('id_pelanggan', Auth::user()->pelanggan->id_pelanggan)->count();
-                            }
+                            $hideSearchAndCart = request()->routeIs('profile') || request()->routeIs('contact');
+                            $canUseCart = (!Auth::check() || Auth::user()->isCustomer()) && !$hideSearchAndCart;
                         @endphp
-                        <a href="{{ route('cart') }}" class="position-relative me-4 my-auto" title="Keranjang Belanja">
-                            <i class="fa fa-shopping-bag fa-2x text-primary"></i>
-                            <span class="position-absolute bg-secondary rounded-circle d-flex align-items-center justify-content-center text-dark px-1" style="top: -5px; left: 15px; height: 20px; min-width: 20px;">
-                                {{ $cartCount }}
-                            </span>
-                        </a>
+
+                        @if(!$hideSearchAndCart)
+                            <button class="btn-search btn border border-secondary btn-md-square rounded-circle bg-white me-3" data-bs-toggle="modal" data-bs-target="#searchModal" title="Cari Buah">
+                                <i class="fas fa-search text-primary"></i>
+                            </button>
+                        @endif
+
+                        @if($canUseCart)
+                            @php
+                                $cartCount = 0;
+                                if (Auth::check() && Auth::user()->isCustomer() && Auth::user()->pelanggan) {
+                                    $cartCount = \App\Models\Keranjang::where('id_pelanggan', Auth::user()->pelanggan->id_pelanggan)->count();
+                                }
+                            @endphp
+                            <a href="{{ route('cart') }}" class="position-relative me-4 my-auto" title="Keranjang Belanja">
+                                <i class="fa fa-shopping-bag fa-2x text-primary"></i>
+                                <span class="position-absolute bg-secondary rounded-circle d-flex align-items-center justify-content-center text-dark px-1" style="top: -5px; left: 15px; height: 20px; min-width: 20px;">
+                                    {{ $cartCount }}
+                                </span>
+                            </a>
+                        @endif
 
                         @auth
                             @if(Auth::user()->isCustomer())
@@ -379,12 +409,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         @endif
-<<<<<<< HEAD
     </div>  
-=======
-
-    </div>
->>>>>>> origin/wawa
 
 
     <!-- Main Content -->
@@ -439,10 +464,10 @@
                 <div class="col-lg-4 col-md-6">
                     <div class="footer-item">
                         <h4 class="text-light mb-3">Tentang Kami</h4>
-<<<<<<< HEAD
                         <p class="mb-4">Toko Buah Pak Ridwan menyediakan buah-buahan segar terbaik dengan proses sortir higienis setiap hari. Layanan ramah dan harga terjangkau.</p>
+                        <p class="mb-4">{{ \Illuminate\Support\Str::limit($shopStoreInfo['tentang_toko'], 155) }}</p>
                         <a href="{{ route('shop') }}" class="btn border-secondary py-2 px-4 rounded-pill text-primary">Mulai Belanja</a>
-=======
+
 
                         <p class="mb-4">
                             Toko Buah Pak Ridwan berdedikasi menyediakan buah-buahan segar terbaik dengan proses sortir
@@ -452,7 +477,7 @@
                         <a href="{{ route('shop') }}" class="btn border-secondary py-2 px-4 rounded-pill text-primary">
                             Mulai Belanja
                         </a>
->>>>>>> origin/wawa
+
                     </div>
                 </div>
 
@@ -463,11 +488,21 @@
 
                         <a class="btn-link" href="{{ route('home') }}">Beranda</a>
                         <a class="btn-link" href="{{ route('shop') }}">Katalog Buah Lengkap</a>
+
+                        @if(!Auth::check() || Auth::user()->isCustomer())
+                            <a class="btn-link" href="{{ route('cart') }}">Keranjang Belanja</a>
+                        @endif
+
                         <a class="btn-link" href="{{ route('contact') }}">Hubungi Toko</a>
 
                         @auth
                             @if(Auth::user()->isCustomer())
                                 <a class="btn-link" href="{{ route('orders.my') }}">Pesanan Saya</a>
+
+                            @elseif(Auth::user()->isAdmin())
+                                <a class="btn-link" href="{{ route('admin.dashboard') }}">Panel Admin</a>
+                            @elseif(Auth::user()->isKasir())
+                                <a class="btn-link" href="{{ route('kasir.dashboard') }}">Panel Kasir</a>
                             @endif
                         @else
                             <a class="btn-link" href="{{ route('login') }}">Login Akun</a>
@@ -481,6 +516,7 @@
                 <div class="col-lg-4 col-md-6">
                     <div class="footer-item">
                         <h4 class="text-light mb-3">Kontak Toko</h4>
+
 
                         <p>
                             <i class="fas fa-map-marker-alt me-2 text-primary"></i>
@@ -501,6 +537,10 @@
                             <i class="fas fa-money-bill-wave me-2 text-primary"></i>
                             Pembayaran: Transfer Bank & COD
                         </p>
+                        <p><i class="fas fa-map-marker-alt me-2 text-primary"></i> {{ $shopStoreInfo['alamat'] }}</p>
+                        <p><i class="fas fa-envelope me-2 text-primary"></i> {{ $shopStoreInfo['email'] }}</p>
+                        <p><i class="fas fa-phone-alt me-2 text-primary"></i> {{ $shopStoreInfo['telepon'] }}</p>
+                        <p><i class="fas fa-clock me-2 text-primary"></i> {{ $shopStoreInfo['jam_operasional'] }}</p>
                     </div>
                 </div>
 

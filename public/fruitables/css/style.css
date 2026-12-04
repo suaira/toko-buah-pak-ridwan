@@ -516,26 +516,32 @@
 
 /*** Single Page Start ***/
 .pagination {
-    display: inline-block;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
 }
 
-.pagination a {
+.pagination .page-link {
     color: var(--bs-dark);
-    padding: 10px 16px;
+    padding: 8px 14px;
     text-decoration: none;
-    transition: 0.5s;
-    border: 1px solid var(--bs-secondary);
-    margin: 0 4px;
+    transition: 0.25s;
+    border: 1px solid #dce3ec;
+    border-radius: 10px !important;
+    margin: 0;
+    font-weight: 600;
 }
 
-.pagination a.active {
+.pagination .page-item.active .page-link {
     background-color: var(--bs-primary);
-    color: var(--bs-light);
-    border: 1px solid var(--bs-secondary);
+    border-color: var(--bs-primary);
+    color: var(--bs-white);
 }
 
-.pagination a:hover:not(.active) {
-    background-color: var(--bs-primary);
+.pagination .page-link:hover {
+    background-color: #f0f9e8;
+    border-color: var(--bs-primary);
+    color: var(--bs-primary);
 }
 
 .nav.nav-tabs .nav-link.active {

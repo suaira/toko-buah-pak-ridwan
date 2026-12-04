@@ -233,11 +233,11 @@ CREATE TABLE `riwayat_stok` (
 -- Hash bcrypt default untuk string "password": $2y$12$e6mZtD65jWvj0M8IuVkv2u0Vj.U9vY1cT3y81gW6uD75hQ0Bshm8e
 -- Password cadangan mudah: password
 INSERT INTO `users` (`id`, `name`, `email`, `password`, `role`, `aktif`) VALUES
-(1, 'Pak Ridwan (Owner)', 'admin@tokobuahpakridwan.com', '$2y$12$y17fMwqgqU0zZ0pIq3v.kO0yTq7Kx6oV8I1mS60t9N2U4aFmN6Oq2', 'admin', 1),
-(2, 'Siti Kasir', 'kasir@tokobuahpakridwan.com', '$2y$12$y17fMwqgqU0zZ0pIq3v.kO0yTq7Kx6oV8I1mS60t9N2U4aFmN6Oq2', 'kasir', 1),
-(3, 'Syafiqah Zahra', 'pika@gmail.com', '$2y$12$y17fMwqgqU0zZ0pIq3v.kO0yTq7Kx6oV8I1mS60t9N2U4aFmN6Oq2', 'customer', 1),
-(4, 'Puti Salwa', 'salwa@gmail.com', '$2y$12$y17fMwqgqU0zZ0pIq3v.kO0yTq7Kx6oV8I1mS60t9N2U4aFmN6Oq2', 'customer', 1),
-(5, 'Zulfika Madinatul Ilmi', 'ilmi@gmail.com', '$2y$12$y17fMwqgqU0zZ0pIq3v.kO0yTq7Kx6oV8I1mS60t9N2U4aFmN6Oq2', 'customer', 1);
+(1, 'Pak Ridwan (Owner)', 'admin@tokobuahpakridwan.com', '$2y$12$EfdA4Y8h2/.ReqQqDpB.4e55BeZ73j5a2HwKvNGtnUZBxIyigJ3oi', 'admin', 1),
+(2, 'Siti Kasir', 'kasir@tokobuahpakridwan.com', '$2y$12$EfdA4Y8h2/.ReqQqDpB.4e55BeZ73j5a2HwKvNGtnUZBxIyigJ3oi', 'kasir', 1),
+(3, 'Syafiqah Zahra', 'pika@gmail.com', '$2y$12$EfdA4Y8h2/.ReqQqDpB.4e55BeZ73j5a2HwKvNGtnUZBxIyigJ3oi', 'customer', 1),
+(4, 'Puti Salwa', 'salwa@gmail.com', '$2y$12$EfdA4Y8h2/.ReqQqDpB.4e55BeZ73j5a2HwKvNGtnUZBxIyigJ3oi', 'customer', 1),
+(5, 'Zulfika Madinatul Ilmi', 'ilmi@gmail.com', '$2y$12$EfdA4Y8h2/.ReqQqDpB.4e55BeZ73j5a2HwKvNGtnUZBxIyigJ3oi', 'customer', 1);
 
 -- Data Pelanggan
 INSERT INTO `pelanggan` (`id_pelanggan`, `user_id`, `nama_pelanggan`, `no_hp`, `alamat`) VALUES
@@ -248,9 +248,7 @@ INSERT INTO `pelanggan` (`id_pelanggan`, `user_id`, `nama_pelanggan`, `no_hp`, `
 -- Kategori
 INSERT INTO `kategori` (`id_kategori`, `nama_kategori`) VALUES
 (1, 'Buah Lokal'),
-(2, 'Buah Impor'),
-(3, 'Paket Buah'),
-(4, 'Buah Organik');
+(2, 'Buah Impor');
 
 -- Area Antar (Ongkir Wilayah Pekanbaru)
 INSERT INTO `area_antar` (`id_area`, `nama_area`, `ongkir`, `aktif`) VALUES
@@ -266,17 +264,17 @@ INSERT INTO `area_antar` (`id_area`, `nama_area`, `ongkir`, `aktif`) VALUES
 
 -- Produk (Buah)
 INSERT INTO `produk` (`id_produk`, `id_kategori`, `nama_produk`, `deskripsi`, `satuan`, `harga`, `stok`, `gambar`, `aktif`) VALUES
-(1, 2, 'Apel Fuji Super', 'Apel Fuji import segar dengan tekstur renyah dan rasa manis alami berair.', 'kg', 38000.00, 50.00, 'fruite-item-5.jpg', 1),
+(1, 2, 'Apel Fuji Super', 'Apel Fuji import segar dengan tekstur renyah dan rasa manis alami berair.', 'kg', 38000.00, 50.00, 'best-product-6.jpg', 1),
 (2, 2, 'Jeruk Mandarin Manis', 'Jeruk mandarin segar manis dengan bulir tebal dan kaya vitamin C.', 'kg', 32000.00, 65.00, 'fruite-item-1.jpg', 1),
 (3, 1, 'Pisang Cavendish Segar', 'Pisang Cavendish kuning mulus bernutrisi tinggi, manis dan mengenyangkan.', 'kg', 22000.00, 40.00, 'fruite-item-3.jpg', 1),
-(4, 2, 'Anggur Red Globe', 'Anggur merah impor manis tanpa biji, renyah dan segar.', 'kg', 55000.00, 30.00, 'fruite-item-2.jpg', 1),
+(4, 2, 'Anggur Red Globe', 'Anggur merah impor manis tanpa biji, renyah dan segar.', 'kg', 55000.00, 30.00, 'fruite-item-5.jpg', 1),
 (5, 1, 'Mangga Harum Manis', 'Mangga lokal pilihan dengan aroma harum semerbak dan rasa legit manis.', 'kg', 28000.00, 45.00, 'fruite-item-4.jpg', 1),
-(6, 1, 'Alpukat Mentega Super', 'Alpukat mentega daging tebal legit, bebas serat dan gurih manis alami.', 'kg', 35000.00, 38.00, 'fruite-item-6.jpg', 1),
-(7, 1, 'Semangka Merah Non-Biji', 'Semangka merah segar manis, sangat menyegarkan di cuaca terik.', 'kg', 12000.00, 80.00, 'vegetable-item-6.jpg', 1),
-(8, 4, 'Stroberi Organik Ciwidey', 'Stroberi segar dipetik langsung dari kebun organik tanpa pestisida kimia.', 'pcs', 25000.00, 25.00, 'fruite-item-2.jpg', 1),
-(9, 1, 'Melon Madu Golden', 'Melon madu daging renyah dengan aroma harum madu khas pilihan.', 'kg', 24000.00, 35.00, 'vegetable-item-3.jpg', 1),
-(10, 3, 'Paket Parsel Buah Sehat', 'Paket aneka ragam buah premium kemasan parsel cantik untuk hantaran & kado sehat.', 'pcs', 150000.00, 15.00, 'featur-1.jpg', 1),
-(11, 3, 'Paket Buah Harian Keluarga', 'Paket hemat campuran pisang, apel, dan jeruk untuk konsumsi harian keluarga.', 'pcs', 95000.00, 20.00, 'featur-2.jpg', 1),
+(6, 1, 'Alpukat Mentega Super', 'Alpukat mentega daging tebal legit, bebas serat dan gurih manis alami.', 'kg', 35000.00, 38.00, 'alpukat.jpg', 1),
+(7, 1, 'Semangka Merah Non-Biji', 'Semangka merah segar manis, sangat menyegarkan di cuaca terik.', 'kg', 12000.00, 80.00, 'semangka.jpg', 1),
+(8, 1, 'Stroberi Organik Ciwidey', 'Stroberi segar dipetik langsung dari kebun organik tanpa pestisida kimia.', 'pcs', 25000.00, 25.00, 'featur-2.jpg', 1),
+(9, 1, 'Melon Madu Golden', 'Melon madu daging renyah dengan aroma harum madu khas pilihan.', 'kg', 24000.00, 35.00, 'melon.jpg', 1),
+(10, 1, 'Paket Parsel Buah Sehat', 'Paket aneka ragam buah premium kemasan parsel cantik untuk hantaran & kado sehat.', 'pcs', 150000.00, 15.00, 'featur-1.jpg', 1),
+(11, 1, 'Paket Buah Harian Keluarga', 'Paket hemat campuran pisang, apel, dan jeruk untuk konsumsi harian keluarga.', 'pcs', 95000.00, 20.00, 'featur-2.jpg', 1),
 (12, 2, 'Kiwi Gold Zespri', 'Kiwi gold dengan rasa manis lembut dan kandungan antioksidan super tinggi.', 'kg', 65000.00, 20.00, 'fruite-item-1.jpg', 1);
 
 -- Promo (Diskon buatan Admin/Owner)

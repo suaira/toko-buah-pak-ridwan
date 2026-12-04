@@ -123,32 +123,84 @@
             }
         }
 
-        /* ========================================= */
-        /* CSS KHUSUS UNTUK CETAK (PRINT)            */
-        /* ========================================= */
-        @media print {
+        .badge-soft {
+            font-weight: 600;
+            padding: 0.42em 0.85em;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .badge-soft-success { background: rgba(16, 185, 129, 0.14); color: #047857; }
+        .badge-soft-primary { background: rgba(129, 196, 8, 0.16); color: #4d7c0f; }
+        .badge-soft-warning { background: rgba(245, 158, 11, 0.16); color: #b45309; }
+        .badge-soft-danger  { background: rgba(239, 68, 68, 0.14); color: #b91c1c; }
+        .badge-soft-info    { background: rgba(14, 165, 233, 0.14); color: #0369a1; }
+        .badge-soft-secondary { background: #f1f5f9; color: #475569; }
 
-            /* Sembunyikan sidebar dan topbar */
+        .pagination {
+            display: flex !important;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 0;
+        }
+        .pagination .page-link {
+            border-radius: 10px !important;
+            border: 1px solid #dce3ec;
+            color: #334155;
+            font-weight: 600;
+            padding: 7px 13px;
+            margin: 0;
+        }
+        .pagination .page-item.active .page-link {
+            background-color: #81c408;
+            border-color: #81c408;
+            color: #ffffff;
+        }
+
+        @media print {
+            @page {
+                margin: 12mm;
+            }
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                font-size: 12px !important;
+            }
             .sidebar,
-            .topbar {
+            .topbar,
+            .no-print,
+            .alert,
+            .pagination,
+            .btn {
                 display: none !important;
             }
-
-            /* Buat konten utama memenuhi kertas */
             .main-content {
                 margin-left: 0 !important;
                 padding: 0 !important;
+                min-height: auto !important;
                 width: 100% !important;
             }
-
-            /* Pastikan background berwarna putih */
-            body {
-                background-color: white !important;
+            .card {
+                box-shadow: none !important;
+                border: 1px solid #dee2e6 !important;
+                break-inside: avoid;
             }
-
-            /* Sembunyikan elemen yang ditandai no-print (opsional) */
-            .no-print {
-                display: none !important;
+            .table-responsive {
+                overflow: visible !important;
+                max-height: none !important;
+            }
+            .bg-primary {
+                background-color: #f8fafc !important;
+                color: #000000 !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+            .bg-primary .text-white,
+            .bg-primary h3,
+            .bg-primary span,
+            .bg-primary small {
+                color: #000000 !important;
             }
         }
     </style>
@@ -173,7 +225,6 @@
                 </div>
             </div>
 
-            <!-- Menu Navigasi -->
             <!-- Menu Navigasi -->
             <div class="nav flex-column mt-3">
 
@@ -261,6 +312,18 @@
 
     <!-- Main Content -->
     <div class="main-content">
+        <!-- Print Header -->
+        <div class="d-none d-print-block border-bottom pb-2 mb-3">
+            <div class="d-flex justify-content-between align-items-end">
+                <div>
+                    <h4 class="fw-bold mb-0">Toko Buah Pak Ridwan</h4>
+                    <div class="text-muted small">@yield('page_title', 'Laporan Kasir')</div>
+                </div>
+                <div class="text-end small text-muted">
+                    Dicetak: {{ now()->translatedFormat('d F Y, H:i') }} WIB
+                </div>
+            </div>
+        </div>
 
         <!-- Topbar -->
         <div class="topbar d-flex justify-content-between align-items-center">

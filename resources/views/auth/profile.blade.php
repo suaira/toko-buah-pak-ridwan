@@ -1,12 +1,17 @@
-@extends('layouts.shop')
+@php
+    $layout = Auth::user()->isAdmin()
+        ? 'layouts.admin'
+        : (Auth::user()->isKasir() ? 'layouts.kasir' : 'layouts.shop');
+@endphp
+@extends($layout)
 
 @section('title', 'Profil Akun - Toko Buah Pak Ridwan')
+@section('page_title', 'Profil Akun Saya')
 
 @section('content')
 
-
-<div class="container-fluid py-5">
-    <div class="container py-5">
+<div class="{{ Auth::user()->isCustomer() ? 'container-fluid py-5' : 'py-2' }}">
+    <div class="{{ Auth::user()->isCustomer() ? 'container py-5' : 'container-fluid px-0' }}">
         <div class="row justify-content-center">
             <div class="col-md-9 col-lg-7">
                 <div class="card border rounded-4 shadow-sm overflow-hidden">

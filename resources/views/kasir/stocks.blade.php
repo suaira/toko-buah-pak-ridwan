@@ -29,13 +29,7 @@
                             <tr>
                                 <td class="ps-4">
                                     <div class="d-flex align-items-center">
-                                        @php
-                                            $imgUrl = asset('fruitables/img/' . ($p->gambar ?: 'fruite-item-5.jpg'));
-                                            if (file_exists(public_path('storage/products/' . $p->gambar))) {
-                                                $imgUrl = asset('storage/products/' . $p->gambar);
-                                            }
-                                        @endphp
-                                        <img src="{{ $imgUrl }}" class="rounded me-3 border" style="width: 45px; height: 45px; object-fit: cover;" alt="">
+                                        <img src="{{ $p->image_url }}" class="rounded me-3 border" style="width: 45px; height: 45px; object-fit: cover;" alt="{{ $p->nama_produk }}">
                                         <div>
                                             <h6 class="mb-0 fw-bold text-dark">{{ $p->nama_produk }}</h6>
                                             <small class="text-muted">ID: #{{ $p->id_produk }}</small>

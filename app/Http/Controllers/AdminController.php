@@ -12,6 +12,7 @@ use App\Models\Produk;
 use App\Models\Promo;
 use App\Models\RiwayatStok;
 use App\Models\User;
+use App\Support\StoreInfo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -33,6 +34,11 @@ class AdminController extends Controller
         // Omzet Hari Ini & Bulan Ini
         $todaySales = Pesanan::where('status', 'selesai')->whereDate('created_at', now()->toDateString())->sum('total_bayar');
         $monthSales = Pesanan::where('status', 'selesai')->whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->sum('total_bayar');
+        $pendingOrdersCount = Pesanan::whereIn('status', ['menunggu_pembayaran', 'menunggu_konfirmasi', 'diproses', 'diantar'])->count();
+        $activePromosCount = Promo::where('aktif', 1)
+            ->whereDate('tanggal_mulai', '<=', now())
+            ->whereDate('tanggal_selesai', '>=', now())
+            ->count();
 
         // Pesanan Terbaru
         $recentOrders = Pesanan::with(['pelanggan', 'pembayaran'])
@@ -41,7 +47,7 @@ class AdminController extends Controller
             ->get();
 
         // Stok Buah yang Menipis (< 15)
-        $lowStocks = Produk::where('stok', '<=', 15)->where('aktif', 1)->take(5)->get();
+        $lowStocks = Produk::with('kategori')->where('stok', '<=', 15)->where('aktif', 1)->orderBy('stok', 'asc')->take(5)->get();
 
         // 5 Buah Terlaris (dari detail pesanan yang selesai)
         $bestSellers = DetailPesanan::select('id_produk', DB::raw('SUM(jumlah) as total_terjual'), DB::raw('SUM(subtotal) as total_omzet'))
@@ -59,6 +65,8 @@ class AdminController extends Controller
             'totalCustomers',
             'todaySales',
             'monthSales',
+            'pendingOrdersCount',
+            'activePromosCount',
             'recentOrders',
             'lowStocks',
             'bestSellers'
@@ -82,8 +90,14 @@ class AdminController extends Controller
 
         $products = $query->latest()->paginate(12)->withQueryString();
         $kategoriList = Kategori::all();
+        $productStats = [
+            'total' => Produk::count(),
+            'aktif' => Produk::where('aktif', 1)->count(),
+            'nonaktif' => Produk::where('aktif', 0)->count(),
+            'habis' => Produk::where('stok', '<=', 0)->count(),
+        ];
 
-        return view('admin.products.index', compact('products', 'kategoriList'));
+        return view('admin.products.index', compact('products', 'kategoriList', 'productStats'));
     }
 
     public function createProduct()
@@ -101,14 +115,14 @@ class AdminController extends Controller
             'harga' => 'required|numeric|min:0',
             'stok' => 'required|numeric|min:0',
             'deskripsi' => 'nullable|string',
-            'gambar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'gambar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'aktif' => 'nullable|boolean',
         ]);
 
         $gambarPath = null;
         if ($request->hasFile('gambar')) {
             $file = $request->file('gambar');
-            $filename = 'buah_' . time() . '.' . $file->getClientOriginalExtension();
+            $filename = 'buah_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
             $file->storeAs('products', $filename, 'public');
             $gambarPath = $filename;
         }
@@ -155,27 +169,44 @@ class AdminController extends Controller
             'id_kategori' => 'required|exists:kategori,id_kategori',
             'satuan' => 'required|in:kg,pcs',
             'harga' => 'required|numeric|min:0',
+            'stok' => 'required|numeric|min:0',
             'deskripsi' => 'nullable|string',
-            'gambar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'gambar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'aktif' => 'nullable|boolean',
         ]);
 
         if ($request->hasFile('gambar')) {
             $file = $request->file('gambar');
-            $filename = 'buah_' . time() . '.' . $file->getClientOriginalExtension();
+            $filename = 'buah_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
             $file->storeAs('products', $filename, 'public');
             $produk->gambar = $filename;
         }
+
+        $oldStok = (float) $produk->stok;
+        $newStok = (float) $validated['stok'];
+        $selisih = $newStok - $oldStok;
 
         $produk->nama_produk = $validated['nama_produk'];
         $produk->id_kategori = $validated['id_kategori'];
         $produk->satuan = $validated['satuan'];
         $produk->harga = $validated['harga'];
+        $produk->stok = $newStok;
         $produk->deskripsi = $validated['deskripsi'] ?? null;
         $produk->aktif = $request->has('aktif') ? 1 : 0;
         $produk->save();
 
-        return redirect()->route('admin.products.index')->with('success', "Informasi buah {$produk->nama_produk} berhasil diperbarui!");
+        if (abs($selisih) > 0.0001) {
+            RiwayatStok::create([
+                'id_produk' => $produk->id_produk,
+                'jenis' => $selisih > 0 ? 'masuk' : 'koreksi',
+                'jumlah' => $selisih,
+                'keterangan' => 'Perubahan stok melalui edit produk',
+                'user_id' => Auth::id(),
+                'created_at' => now(),
+            ]);
+        }
+
+        return redirect()->route('admin.products.index')->with('success', "Informasi & stok buah {$produk->nama_produk} berhasil diperbarui!");
     }
 
     public function toggleProductStatus($id)
@@ -186,6 +217,24 @@ class AdminController extends Controller
 
         $status = $produk->aktif ? 'diaktifkan' : 'dinonaktifkan';
         return back()->with('success', "Buah {$produk->nama_produk} berhasil {$status}.");
+    }
+
+    public function destroyProduct($id)
+    {
+        $produk = Produk::findOrFail($id);
+
+        if (DetailPesanan::where('id_produk', $produk->id_produk)->exists()) {
+            return back()->with('error', "Buah {$produk->nama_produk} sudah tercatat pada riwayat transaksi sehingga tidak bisa dihapus permanen. Biarkan dalam status Disembunyikan agar tidak tampil di katalog.");
+        }
+
+        if (!empty($produk->gambar) && Storage::disk('public')->exists('products/' . $produk->gambar)) {
+            Storage::disk('public')->delete('products/' . $produk->gambar);
+        }
+
+        $nama = $produk->nama_produk;
+        $produk->delete();
+
+        return back()->with('success', "Buah {$nama} berhasil dihapus permanen.");
     }
 
     /**
@@ -559,5 +608,103 @@ class AdminController extends Controller
             'totalTransaksi',
             'bestSellers'
         ));
+    }
+
+    /**
+     * Perbarui Info Toko (Jam Operasional, Alamat, Kontak, & Header Halaman)
+     */
+    public function updateStoreInfo(Request $request)
+    {
+        $validated = $request->validate([
+            'judul_halaman' => 'required|string|max:120',
+            'deskripsi_singkat' => 'required|string|max:600',
+            'alamat' => 'required|string|max:255',
+            'email' => 'required|email|max:120',
+            'telepon' => 'required|string|max:50',
+            'catatan_telepon' => 'nullable|string|max:60',
+            'jam_operasional' => 'required|string|max:120',
+        ]);
+
+        StoreInfo::save([
+            'judul_halaman' => $validated['judul_halaman'],
+            'deskripsi_singkat' => $validated['deskripsi_singkat'],
+            'alamat' => $validated['alamat'],
+            'email' => $validated['email'],
+            'telepon' => $validated['telepon'],
+            'catatan_telepon' => trim((string) ($validated['catatan_telepon'] ?? '')) ?: 'Layanan Cepat',
+            'jam_operasional' => $validated['jam_operasional'],
+        ]);
+
+        return back()->with('success', 'Informasi toko berhasil diperbarui!');
+    }
+
+    /**
+     * Tambah item info tambahan toko (CRUD)
+     */
+    public function storeStoreInfoItem(Request $request)
+    {
+        $validated = $request->validate([
+            'judul' => 'required|string|max:80',
+            'isi' => 'required|string|max:255',
+            'ikon' => 'nullable|in:fas fa-info-circle,fas fa-store,fas fa-truck,fas fa-credit-card,fas fa-gift,fab fa-instagram,fab fa-facebook',
+        ]);
+
+        $info = StoreInfo::all();
+        $items = $info['info_tambahan'] ?? [];
+        $items[] = [
+            'id' => uniqid('info_'),
+            'judul' => $validated['judul'],
+            'isi' => $validated['isi'],
+            'ikon' => $validated['ikon'] ?? 'fas fa-info-circle',
+        ];
+
+        StoreInfo::save(['info_tambahan' => $items]);
+
+        return back()->with('success', 'Info tambahan toko berhasil ditambahkan!');
+    }
+
+    /**
+     * Perbarui item info tambahan toko (CRUD)
+     */
+    public function updateStoreInfoItem(Request $request, string $id)
+    {
+        $validated = $request->validate([
+            'judul' => 'required|string|max:80',
+            'isi' => 'required|string|max:255',
+            'ikon' => 'nullable|in:fas fa-info-circle,fas fa-store,fas fa-truck,fas fa-credit-card,fas fa-gift,fab fa-instagram,fab fa-facebook',
+        ]);
+
+        $info = StoreInfo::all();
+        $items = collect($info['info_tambahan'] ?? [])->map(function ($item) use ($id, $validated) {
+            if (($item['id'] ?? '') === $id) {
+                return [
+                    'id' => $id,
+                    'judul' => $validated['judul'],
+                    'isi' => $validated['isi'],
+                    'ikon' => $validated['ikon'] ?? ($item['ikon'] ?? 'fas fa-info-circle'),
+                ];
+            }
+            return $item;
+        })->values()->all();
+
+        StoreInfo::save(['info_tambahan' => $items]);
+
+        return back()->with('success', 'Info tambahan toko berhasil diperbarui!');
+    }
+
+    /**
+     * Hapus item info tambahan toko (CRUD)
+     */
+    public function destroyStoreInfoItem(string $id)
+    {
+        $info = StoreInfo::all();
+        $items = collect($info['info_tambahan'] ?? [])
+            ->reject(fn ($item) => ($item['id'] ?? '') === $id)
+            ->values()
+            ->all();
+
+        StoreInfo::save(['info_tambahan' => $items]);
+
+        return back()->with('success', 'Info tambahan toko berhasil dihapus!');
     }
 }

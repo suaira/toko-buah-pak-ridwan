@@ -4,11 +4,23 @@
 @section('page_title', 'Jejak Audit & Riwayat Perubahan Stok')
 
 @section('content')
-<div class="card border-0 rounded-4 shadow-sm mb-4">
-    <div class="card-body p-4">
-        <!-- Filter Bar -->
-        <form action="{{ route('admin.products.stock-history') }}" method="GET" class="row g-3 align-items-center mb-4">
-            <div class="col-md-4">
+<div class="admin-card mb-4">
+    <div class="admin-card-header">
+        <div class="d-flex align-items-center gap-3">
+            <span class="icon-box icon-sky"><i class="fas fa-history"></i></span>
+            <div>
+                <h5 class="fw-bold mb-0 text-dark">Log Audit Pergerakan Stok</h5>
+                <small class="text-muted">Pantau setiap penambahan stok masuk, pengurangan transaksi, pembatalan, dan koreksi manual</small>
+            </div>
+        </div>
+        <a href="{{ route('admin.products.index') }}" class="btn btn-light border rounded-pill px-4 fw-semibold">
+            <i class="fas fa-boxes text-primary me-1"></i> Kembali ke Produk
+        </a>
+    </div>
+
+    <div class="p-4 border-bottom" style="background-color: #fafcfe;">
+        <form action="{{ route('admin.products.stock-history') }}" method="GET" class="row g-3 align-items-center">
+            <div class="col-md-5">
                 <select name="id_produk" class="form-select" onchange="this.form.submit()">
                     <option value="">-- Semua Buah --</option>
                     @foreach($products as $p)
@@ -18,7 +30,7 @@
                     @endforeach
                 </select>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-5">
                 <select name="jenis" class="form-select" onchange="this.form.submit()">
                     <option value="">-- Semua Jenis Perubahan --</option>
                     <option value="masuk" {{ request('jenis') == 'masuk' ? 'selected' : '' }}>Stok Masuk (Pasokan)</option>
@@ -28,80 +40,78 @@
                 </select>
             </div>
             <div class="col-md-2">
-                <a href="{{ route('admin.products.stock-history') }}" class="btn btn-outline-secondary w-100">Reset</a>
-            </div>
-            <div class="col-md-3 text-end">
-                <a href="{{ route('admin.products.index') }}" class="btn btn-outline-primary rounded-pill px-3">
-                    <i class="fas fa-boxes me-1"></i> Kembali ke Produk
-                </a>
+                <a href="{{ route('admin.products.stock-history') }}" class="btn btn-light border rounded-pill w-100 fw-semibold">Reset Filter</a>
             </div>
         </form>
+    </div>
 
-        <div class="table-responsive">
-            <table class="table align-middle text-center mb-0">
-                <thead class="bg-light">
-                    <tr>
-                        <th class="text-start ps-4">Waktu & Tanggal</th>
-                        <th class="text-start">Nama Produk Buah</th>
-                        <th>Jenis Perubahan</th>
-                        <th>Perubahan Jumlah</th>
-                        <th class="text-start">Keterangan / Alasan</th>
-                        <th class="text-end pe-4">Diubah Oleh</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($history as $h)
-                    <tr>
-                        <td class="text-start ps-4 text-muted small">
-                            {{ $h->created_at->format('d/m/Y H:i') }} WIB
-                        </td>
-                        <td class="text-start fw-bold text-dark">
-                            {{ $h->produk->nama_produk ?? 'Buah (Dihapus)' }}
-                        </td>
-                        <td>
-                            @php
-                                $badgeClass = match($h->jenis) {
-                                    'masuk' => 'bg-success',
-                                    'pesanan' => 'bg-primary',
-                                    'batal' => 'bg-info text-dark',
-                                    'koreksi' => 'bg-warning text-dark',
-                                    default => 'bg-secondary'
-                                };
-                            @endphp
-                            <span class="badge {{ $badgeClass }} text-uppercase px-2 py-1">
-                                {{ $h->jenis }}
-                            </span>
-                        </td>
-                        <td>
-                            @if($h->jumlah > 0)
-                                <span class="fw-bold text-success fs-6">+{{ floatval($h->jumlah) }} {{ $h->produk->satuan ?? 'kg' }}</span>
-                            @else
-                                <span class="fw-bold text-danger fs-6">{{ floatval($h->jumlah) }} {{ $h->produk->satuan ?? 'kg' }}</span>
-                            @endif
-                        </td>
-                        <td class="text-start text-muted small">
-                            {{ $h->keterangan ?: '-' }}
-                        </td>
-                        <td class="text-end pe-4">
-                            <span class="badge bg-light text-dark border">
-                                <i class="fas fa-user-edit me-1 text-primary"></i> {{ $h->user->name ?? 'Sistem' }}
-                            </span>
-                        </td>
-                    </tr>
-                    @empty
-                    <tr>
-                        <td colspan="6" class="py-5 text-center text-muted">
-                            Belum ada riwayat pergerakan stok.
-                        </td>
-                    </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+    <div class="table-responsive">
+        <table class="table admin-table align-middle text-center">
+            <thead>
+                <tr>
+                    <th class="text-start ps-4">Waktu &amp; Tanggal</th>
+                    <th class="text-start">Nama Produk Buah</th>
+                    <th>Jenis Perubahan</th>
+                    <th>Perubahan Jumlah</th>
+                    <th class="text-start">Keterangan / Alasan</th>
+                    <th class="text-end pe-4">Diubah Oleh</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($history as $h)
+                <tr>
+                    <td class="text-start ps-4 text-muted small">
+                        <i class="far fa-clock me-1"></i>{{ $h->created_at->format('d/m/Y H:i') }} WIB
+                    </td>
+                    <td class="text-start fw-bold text-dark">
+                        {{ $h->produk->nama_produk ?? 'Buah (Dihapus)' }}
+                    </td>
+                    <td>
+                        @php
+                            $badgeClass = match($h->jenis) {
+                                'masuk' => 'badge-soft-success',
+                                'pesanan' => 'badge-soft-primary',
+                                'batal' => 'badge-soft-info',
+                                'koreksi' => 'badge-soft-warning',
+                                default => 'badge-soft-secondary'
+                            };
+                        @endphp
+                        <span class="badge-soft {{ $badgeClass }} text-uppercase">
+                            {{ $h->jenis }}
+                        </span>
+                    </td>
+                    <td>
+                        @if($h->jumlah > 0)
+                            <span class="badge-soft badge-soft-success">+{{ floatval($h->jumlah) }} {{ $h->produk->satuan ?? 'kg' }}</span>
+                        @else
+                            <span class="badge-soft badge-soft-danger">{{ floatval($h->jumlah) }} {{ $h->produk->satuan ?? 'kg' }}</span>
+                        @endif
+                    </td>
+                    <td class="text-start text-muted small">
+                        {{ $h->keterangan ?: '-' }}
+                    </td>
+                    <td class="text-end pe-4">
+                        <span class="badge-soft badge-soft-secondary">
+                            <i class="fas fa-user-edit text-primary"></i> {{ $h->user->name ?? 'Sistem' }}
+                        </span>
+                    </td>
+                </tr>
+                @empty
+                <tr>
+                    <td colspan="6" class="py-5 text-center text-muted">
+                        <i class="fas fa-history fa-2x mb-2 opacity-50"></i>
+                        <div>Belum ada riwayat pergerakan stok.</div>
+                    </td>
+                </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 
-        <div class="mt-4 d-flex justify-content-center">
+    @if($history->hasPages())
+        <div class="p-4 border-top pagination-wrap">
             {{ $history->links('pagination::bootstrap-5') }}
         </div>
-    </div>
+    @endif
 </div>
 @endsection

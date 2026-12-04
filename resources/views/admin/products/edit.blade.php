@@ -50,22 +50,17 @@
                             @error('harga') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label class="form-label fw-bold">Sisa Stok Fisik</label>
-                            <input type="text" class="form-control bg-light" value="{{ floatval($produk->stok) }} {{ $produk->satuan }}" readonly>
-                            <small class="text-muted">Untuk menambah atau koreksi stok, gunakan tombol <strong>Stok</strong> pada tabel produk.</small>
+                            <label class="form-label fw-bold">Sisa Stok Fisik ({{ $produk->satuan }}) <sup>*</sup></label>
+                            <input type="number" step="0.1" min="0" name="stok" class="form-control @error('stok') is-invalid @enderror" value="{{ old('stok', floatval($produk->stok)) }}" required>
+                            @error('stok') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            <small class="text-muted">Perubahan stok di sini akan otomatis dicatat ke riwayat stok.</small>
                         </div>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label fw-bold">Ganti Foto Buah (Opsional)</label>
                         <div class="d-flex align-items-center mb-2">
-                            @php
-                                $imgUrl = asset('fruitables/img/' . ($produk->gambar ?: 'fruite-item-5.jpg'));
-                                if (file_exists(public_path('storage/products/' . $produk->gambar))) {
-                                    $imgUrl = asset('storage/products/' . $produk->gambar);
-                                }
-                            @endphp
-                            <img src="{{ $imgUrl }}" class="rounded me-3 border" style="width: 60px; height: 60px; object-fit: cover;" alt="">
+                            <img src="{{ $produk->image_url }}" class="rounded me-3 border" style="width: 60px; height: 60px; object-fit: cover;" alt="{{ $produk->nama_produk }}">
                             <input type="file" name="gambar" class="form-control" accept="image/*">
                         </div>
                     </div>

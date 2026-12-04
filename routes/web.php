@@ -21,6 +21,20 @@ Route::get('/shop', [ShopController::class, 'shop'])->name('shop');
 Route::get('/shop/{id}', [ShopController::class, 'detail'])->name('shop.detail');
 Route::get('/contact', [ShopController::class, 'contact'])->name('contact');
 
+// Shortcut route dashboard sesuai role
+Route::get('/dashboard', function () {
+    if (auth()->check()) {
+        $user = auth()->user();
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.dashboard');
+        } elseif ($user->isKasir()) {
+            return redirect()->route('kasir.dashboard');
+        }
+        return redirect()->route('home');
+    }
+    return redirect()->route('login');
+})->name('dashboard');
+
 // Autentikasi Publik
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
@@ -93,6 +107,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     Route::get('/products/{id}/edit', [AdminController::class, 'editProduct'])->name('products.edit');
     Route::put('/products/{id}', [AdminController::class, 'updateProduct'])->name('products.update');
     Route::post('/products/{id}/toggle', [AdminController::class, 'toggleProductStatus'])->name('products.toggle');
+    Route::delete('/products/{id}', [AdminController::class, 'destroyProduct'])->name('products.destroy');
     Route::post('/products/stock-adjust', [AdminController::class, 'stockAdjustment'])->name('products.stock-adjust');
     Route::get('/products/stock-history', [AdminController::class, 'stockHistory'])->name('products.stock-history');
 
@@ -125,4 +140,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
 
     // Laporan Penjualan Lengkap & Buah Terlaris
     Route::get('/reports/sales', [AdminController::class, 'salesReport'])->name('reports.sales');
+
+    // Pengaturan Info Toko (Tentang, Jam Operasional, Kontak, & Info Tambahan)
+    Route::put('/store-info', [AdminController::class, 'updateStoreInfo'])->name('store-info.update');
+    Route::post('/store-info/items', [AdminController::class, 'storeStoreInfoItem'])->name('store-info.items.store');
+    Route::put('/store-info/items/{id}', [AdminController::class, 'updateStoreInfoItem'])->name('store-info.items.update');
+    Route::delete('/store-info/items/{id}', [AdminController::class, 'destroyStoreInfoItem'])->name('store-info.items.destroy');
 });

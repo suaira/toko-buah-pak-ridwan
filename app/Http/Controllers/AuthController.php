@@ -139,11 +139,11 @@ class AuthController extends Controller
     private function redirectBasedOnRole($user)
     {
         if ($user->isAdmin()) {
-            return redirect()->route('admin.dashboard');
+            return redirect()->route('admin.dashboard')->with('success', 'Selamat datang, Admin ' . $user->name . '!');
         } elseif ($user->isKasir()) {
-            return redirect()->route('kasir.dashboard');
+            return redirect()->route('kasir.dashboard')->with('success', 'Selamat datang, Kasir ' . $user->name . '!');
         } else {
-            return redirect()->intended(route('home'));
+            return redirect()->route('home')->with('success', 'Selamat datang kembali, ' . $user->name . '!');
         }
     }
 }
