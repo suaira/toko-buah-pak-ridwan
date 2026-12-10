@@ -242,20 +242,13 @@
                             @endif
                         @endauth
                     </div>
-                    <div class="d-flex m-3 me-0 align-items-center">
-                        
-                        @php
-                            $hideSearchAndCart = request()->routeIs('profile') || request()->routeIs('contact');
-                            $canUseCart = (!Auth::check() || Auth::user()->isCustomer()) && !$hideSearchAndCart;
-                        @endphp
+                    @php
+                        $hideCart = request()->routeIs('profile') || request()->routeIs('contact');
+                        $canUseCart = (!Auth::check() || Auth::user()->isCustomer()) && !$hideCart;
+                    @endphp
 
-                        @if(!$hideSearchAndCart)
-                            <button class="btn-search btn border border-secondary btn-md-square rounded-circle bg-white me-3" data-bs-toggle="modal" data-bs-target="#searchModal" title="Cari Buah">
-                                <i class="fas fa-search text-primary"></i>
-                            </button>
-                        @endif
-
-                        @if($canUseCart)
+                    @if($canUseCart)
+                        <div class="d-flex m-3 me-0 align-items-center">
                             @php
                                 $cartCount = 0;
                                 if (Auth::check() && Auth::user()->isCustomer() && Auth::user()->pelanggan) {
@@ -268,30 +261,8 @@
                                     {{ $cartCount }}
                                 </span>
                             </a>
-                        @endif
-
-                        @auth
-                            @if(Auth::user()->isCustomer())
-                                <a href="{{ route('orders.my') }}"
-                                    class="nav-item nav-link {{ request()->routeIs('orders.*') ? 'active' : '' }}">
-                                    Pesanan Saya
-                                </a>
-
-                            @elseif(Auth::user()->isKasir())
-                                <a href="{{ route('kasir.dashboard') }}" class="nav-item nav-link text-warning fw-bold">
-                                    Panel Kasir
-                                    <i class="fas fa-external-link-alt ms-1"></i>
-                                </a>
-
-                            @elseif(Auth::user()->isAdmin())
-                                <a href="{{ route('admin.dashboard') }}" class="nav-item nav-link text-success fw-bold">
-                                    Panel Admin
-                                    <i class="fas fa-external-link-alt ms-1"></i>
-                                </a>
-                            @endif
-                        @endauth
-
-                    </div>
+                        </div>
+                    @endif
 
                     <!-- Account Menu -->
                     <div class="d-flex m-3 me-0 align-items-center">

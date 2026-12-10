@@ -18,29 +18,75 @@
     <link href="{{ asset('fruitables/css/bootstrap.min.css') }}" rel="stylesheet">
 
     <style>
-        body {
+        html, body {
             font-family: 'Poppins', sans-serif;
             background-color: #f1f5f9;
             color: #1e293b;
+            overflow-x: hidden;
         }
         .sidebar {
             width: 270px;
-            min-height: 100vh;
+            height: 100vh;
+            max-height: 100vh;
             background: #ffffff;
             border-right: 1px solid #e2e8f0;
             position: fixed;
             top: 0;
             left: 0;
-            z-index: 1000;
-            transition: all 0.3s;
+            bottom: 0;
+            z-index: 1040;
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .sidebar-menu {
+            flex: 1 1 auto;
+            min-height: 0;
             overflow-y: auto;
+            overflow-x: hidden;
+            padding-bottom: 12px;
+        }
+        .sidebar-menu::-webkit-scrollbar {
+            width: 6px;
+        }
+        .sidebar-menu::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+        .sidebar-footer {
+            flex-shrink: 0;
+            background: #ffffff;
+        }
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            z-index: 1035;
+        }
+        .sidebar-backdrop.show {
+            display: block;
         }
         .main-content {
             margin-left: 270px;
             padding: 28px 32px;
             min-height: 100vh;
         }
+        @media (max-width: 991.98px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 18px 16px;
+            }
+        }
         .sidebar-brand {
+            flex-shrink: 0;
             padding: 22px 20px;
             border-bottom: 1px solid #eef2f6;
         }
@@ -325,17 +371,25 @@
 </head>
 <body>
 
+    <!-- Backdrop Sidebar Mobile -->
+    <div class="sidebar-backdrop" id="adminSidebarBackdrop"></div>
+
     <!-- Sidebar Admin -->
-    <div class="sidebar d-flex flex-column justify-content-between">
-        <div>
-            <div class="sidebar-brand d-flex align-items-center">
+    <div class="sidebar" id="adminSidebar">
+        <div class="sidebar-brand d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center">
                 <i class="fas fa-crown text-warning fa-2x me-2"></i>
                 <div>
                     <h5 class="mb-0 fw-bold text-dark">Panel Pemilik</h5>
                     <small class="text-success fw-bold" style="font-size: 0.72rem;">PAK RIDWAN (OWNER)</small>
                 </div>
             </div>
+            <button type="button" class="btn btn-sm btn-light border d-lg-none" id="adminSidebarClose" aria-label="Tutup Menu">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
 
+        <div class="sidebar-menu">
             <div class="nav flex-column mt-3">
                 <a href="{{ route('admin.dashboard') }}" class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
                     <i class="fas fa-chart-pie"></i> Dashboard Utama
@@ -375,16 +429,25 @@
             </div>
         </div>
 
-        <div class="p-3 border-top">
-            <a href="{{ route('home') }}" class="nav-link text-primary mb-2" target="_blank">
+        <div class="sidebar-footer p-3 border-top">
+            <a href="{{ route('home') }}" class="nav-link text-primary mb-2">
                 <i class="fas fa-globe"></i> Lihat Toko Web
             </a>
+            @php
+                $adminUser = Auth::user();
+                $adminName = $adminUser->name ?? 'Pak Ridwan';
+                $adminInitials = collect(explode(' ', trim($adminName)))
+                    ->filter()
+                    ->map(fn ($part) => strtoupper(substr($part, 0, 1)))
+                    ->take(2)
+                    ->implode('') ?: 'PR';
+            @endphp
             <div class="d-flex align-items-center px-2 py-2">
-                <div class="bg-success text-white fw-bold rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 38px; height: 38px;">
-                    PR
+                <div class="bg-success text-white fw-bold rounded-circle d-flex align-items-center justify-content-center me-2 flex-shrink-0" style="width: 38px; height: 38px;">
+                    {{ $adminInitials }}
                 </div>
-                <div class="flex-grow-1 overflow-hidden">
-                    <h6 class="mb-0 text-truncate fw-bold text-dark" style="font-size: 0.85rem;">Pak Ridwan</h6>
+                <div class="flex-grow-1 overflow-hidden me-2">
+                    <h6 class="mb-0 text-truncate fw-bold text-dark" style="font-size: 0.85rem;">{{ $adminName }}</h6>
                     <small class="text-muted" style="font-size: 0.72rem;">Pemilik Toko</small>
                 </div>
                 <form action="{{ route('logout') }}" method="POST">
@@ -413,12 +476,17 @@
         </div>
 
         <!-- Topbar -->
-        <div class="topbar d-flex justify-content-between align-items-center">
-            <div>
-                <h4 class="fw-bold text-dark mb-0">@yield('page_title', 'Dashboard Pemilik Toko')</h4>
-                <small class="text-muted">{{ now()->translatedFormat('l, d F Y') }}</small>
-            </div>
+        <div class="topbar d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div class="d-flex align-items-center gap-3">
+                <button type="button" class="btn btn-light border rounded-3 d-lg-none" id="adminSidebarToggle" aria-label="Buka Menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div>
+                    <h4 class="fw-bold text-dark mb-0">@yield('page_title', 'Dashboard Pemilik Toko')</h4>
+                    <small class="text-muted">{{ now()->translatedFormat('l, d F Y') }}</small>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
                 <a href="{{ route('profile') }}" class="btn btn-light rounded-pill px-3 py-2 border">
                     <i class="fas fa-user-circle me-1"></i> Profil
                 </a>
@@ -458,6 +526,27 @@
     <!-- Scripts -->
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function () {
+            const sidebar = document.getElementById('adminSidebar');
+            const backdrop = document.getElementById('adminSidebarBackdrop');
+            const toggleBtn = document.getElementById('adminSidebarToggle');
+            const closeBtn = document.getElementById('adminSidebarClose');
+
+            function closeSidebar() {
+                sidebar?.classList.remove('show');
+                backdrop?.classList.remove('show');
+            }
+
+            toggleBtn?.addEventListener('click', function () {
+                sidebar?.classList.toggle('show');
+                backdrop?.classList.toggle('show');
+            });
+
+            closeBtn?.addEventListener('click', closeSidebar);
+            backdrop?.addEventListener('click', closeSidebar);
+        })();
+    </script>
     @yield('scripts')
 </body>
 </html>
