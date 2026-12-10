@@ -19,7 +19,6 @@
             <div class="col-md-3">
                 <select name="metode" class="form-select" onchange="this.form.submit()">
                     <option value="">-- Semua Metode --</option>
-                    <option value="transfer" {{ request('metode') == 'transfer' ? 'selected' : '' }}>Transfer Bank</option>
                     <option value="qris" {{ request('metode') == 'qris' ? 'selected' : '' }}>QRIS</option>
                     <option value="cod" {{ request('metode') == 'cod' ? 'selected' : '' }}>COD (Bayar di Tempat)</option>
                     <option value="tunai" {{ request('metode') == 'tunai' ? 'selected' : '' }}>Tunai di Toko</option>
@@ -38,7 +37,7 @@
                         <th class="text-start">Pelanggan</th>
                         <th>Metode</th>
                         <th>Total Tagihan</th>
-                        <th>Bukti Transfer</th>
+                        <th>Bukti Bayar</th>
                         <th>Status</th>
                         <th>Pemeriksa</th>
                         <th class="text-end pe-3">Aksi Validasi</th>
@@ -46,6 +45,10 @@
                 </thead>
                 <tbody>
                     @forelse($payments as $p)
+                    @php
+                        // Data lama bermetode "transfer" ditampilkan sebagai QRIS
+                        $metodeTampil = $p->metode == 'transfer' ? 'qris' : $p->metode;
+                    @endphp
                     <tr class="{{ $p->status === 'menunggu' && $p->bukti_transfer ? 'table-warning bg-opacity-25' : '' }}">
                         <td class="text-start ps-3 fw-bold">
                             <a href="{{ route('kasir.orders.detail', $p->id_pesanan) }}" class="text-dark">
@@ -58,8 +61,8 @@
                             <small class="text-muted">{{ $p->pesanan->pelanggan->no_hp ?? '-' }}</small>
                         </td>
                         <td>
-                            <span class="badge {{ $p->metode == 'transfer' || $p->metode == 'qris' ? 'bg-primary' : 'bg-success' }} text-uppercase">
-                                {{ $p->metode }}
+                            <span class="badge {{ $metodeTampil == 'qris' ? 'bg-primary' : 'bg-success' }} text-uppercase">
+                                {{ $metodeTampil }}
                             </span>
                         </td>
                         <td class="fw-bold text-dark fs-6">
@@ -71,16 +74,16 @@
                                     <i class="fas fa-image me-1"></i> Lihat Bukti
                                 </button>
 
-                                <!-- Modal Bukti Transfer -->
+                                <!-- Modal Bukti Bayar -->
                                 <div class="modal fade" id="modalBukti{{ $p->id_pembayaran }}" tabindex="-1" aria-hidden="true">
                                     <div class="modal-dialog modal-dialog-centered">
                                         <div class="modal-content rounded-4 overflow-hidden border-0 shadow">
                                             <div class="modal-header bg-light">
-                                                <h5 class="modal-title fw-bold">Bukti Transfer - {{ $p->pesanan->kode_pesanan ?? '' }}</h5>
+                                                <h5 class="modal-title fw-bold">Bukti Bayar - {{ $p->pesanan->kode_pesanan ?? '' }}</h5>
                                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                             </div>
                                             <div class="modal-body text-center p-4">
-                                                <img src="{{ asset('storage/transfer_proofs/' . $p->bukti_transfer) }}" class="img-fluid rounded border shadow-sm mb-3" style="max-height: 400px;" alt="Bukti Transfer">
+                                                <img src="{{ asset('storage/transfer_proofs/' . $p->bukti_transfer) }}" class="img-fluid rounded border shadow-sm mb-3" style="max-height: 400px;" alt="Bukti Bayar">
                                                 <div class="fw-bold text-dark">Nominal Tagihan: Rp {{ number_format($p->jumlah_bayar, 0, ',', '.') }}</div>
                                             </div>
                                             <!-- Modal Footer disembunyikan jika sudah lunas -->
@@ -89,7 +92,7 @@
                                                 <form action="{{ route('kasir.payments.status', $p->id_pembayaran) }}" method="POST">
                                                     @csrf
                                                     <input type="hidden" name="status" value="ditolak">
-                                                    <button type="submit" class="btn btn-danger rounded-pill px-4" onclick="return confirm('Tolak bukti transfer ini?')">
+                                                    <button type="submit" class="btn btn-danger rounded-pill px-4" onclick="return confirm('Tolak bukti bayar ini?')">
                                                         <i class="fas fa-times me-1"></i> Tolak
                                                     </button>
                                                 </form>

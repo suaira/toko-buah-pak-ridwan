@@ -93,7 +93,6 @@
                                     <span
                                         class="badge {{ optional($order->pembayaran)->status == 'lunas' ? 'bg-success' : (optional($order->pembayaran)->status == 'ditolak' ? 'bg-danger' : 'bg-warning text-dark') }}">
                                         {{ strtoupper(optional($order->pembayaran)->status ?? 'BELUM') }}
-                                        ({{ strtoupper(optional($order->pembayaran)->metode ?? '-') }})
                                     </span>
                                 </td>
                                 <td>

@@ -65,7 +65,7 @@
 <!-- Date Filter Card (Disembunyikan saat print) -->
 <div class="card border-0 rounded-4 shadow-sm mb-4 no-print">
     <div class="card-body p-4">
-        <form action="{{ route('kasir.daily-report') }}" method="GET" class="row g-3 align-items-center">
+        <form action="{{ route('kasir.daily-report') }}" method="GET" class="row g-3 align-items-end">
             <div class="col-md-4">
                 <label class="form-label fw-bold text-dark mb-1">Pilih Tanggal Laporan:</label>
                 <div class="input-group">
@@ -73,11 +73,11 @@
                     <input type="date" name="date" class="form-control fw-bold" value="{{ $date }}" onchange="this.form.submit()">
                 </div>
             </div>
-            <div class="col-md-4 mt-md-4">
-                <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold text-white shadow-sm">
+            <div class="col-auto d-flex flex-nowrap gap-2">
+                <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold text-white shadow-sm text-nowrap">
                     <i class="fas fa-filter me-1"></i> Tampilkan Rekap
                 </button>
-                <button type="button" onclick="window.print()" class="btn btn-outline-dark rounded-pill px-3 ms-2">
+                <button type="button" onclick="window.print()" class="btn btn-outline-dark rounded-pill px-3 text-nowrap">
                     <i class="fas fa-print me-1"></i> Cetak Laporan
                 </button>
             </div>
@@ -103,9 +103,9 @@
     </div>
     <div class="col-md-3">
         <div class="card border-0 rounded-4 shadow-sm p-4 bg-white border-start border-info border-4">
-            <span class="text-muted small fw-bold text-uppercase">Transfer Bank / QRIS</span>
+            <span class="text-muted small fw-bold text-uppercase">QRIS</span>
             <h4 class="fw-bold text-info my-2">Rp {{ number_format($transferTotal, 0, ',', '.') }}</h4>
-            <small class="text-muted">Masuk ke rekening bank</small>
+            <small class="text-muted">Pembayaran via QRIS</small>
         </div>
     </div>
     <div class="col-md-3">
@@ -152,6 +152,13 @@
                 </thead>
                 <tbody>
                     @forelse($orders as $idx => $order)
+                    @php
+                        // Metode "transfer" ditampilkan sebagai QRIS
+                        $metodeBayar = optional($order->pembayaran)->metode ?? '-';
+                        if ($metodeBayar == 'transfer') {
+                            $metodeBayar = 'qris';
+                        }
+                    @endphp
                     <tr>
                         <td class="text-start ps-4 text-muted small">
                             {{ $idx + 1 }}. {{ $order->created_at->format('H:i') }} WIB
@@ -171,7 +178,7 @@
                         </td>
                         <td>
                             <span class="badge bg-light text-dark border text-uppercase">
-                                {{ optional($order->pembayaran)->metode ?? '-' }}
+                                {{ $metodeBayar }}
                             </span>
                         </td>
                         <td>Rp {{ number_format($order->subtotal, 0, ',', '.') }}</td>
