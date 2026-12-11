@@ -123,6 +123,19 @@
         main {
             padding-top: 40px;
         }
+        /* Lebar penuh sejajar kanan-kiri agar tidak mengumpul di tengah layar lebar */
+        .fixed-top .container,
+        main .container,
+        body > .container {
+            max-width: 100% !important;
+            width: 100% !important;
+            padding-left: clamp(16px, 2.2vw, 32px) !important;
+            padding-right: clamp(16px, 2.2vw, 32px) !important;
+        }
+        main > .container-fluid {
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+        }
         .navbar .navbar-nav {
             gap: 4px;
             align-items: center;
