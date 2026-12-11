@@ -123,8 +123,21 @@
         main {
             padding-top: 40px;
         }
+        .navbar .navbar-nav {
+            gap: 4px;
+            align-items: center;
+        }
+        .navbar .navbar-nav .nav-link {
+            padding: 10px 16px !important;
+            font-size: 15px !important;
+            font-weight: 500 !important;
+            line-height: 1.4 !important;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+        }
         .topbar {
-            padding: 12px 26px !important;
+            padding: 10px 24px !important;
             border-radius: 50px !important;
         }
         .topbar .top-info,
@@ -151,6 +164,14 @@
             white-space: nowrap;
             flex-shrink: 0;
         }
+        .footer .footer-item .btn-link {
+            line-height: 28px !important;
+            font-size: 0.9rem;
+        }
+        .footer .footer-item p {
+            line-height: 1.6 !important;
+            font-size: 0.88rem;
+        }
     </style>
 
     @yield('styles')
@@ -171,41 +192,43 @@
 
 
     <!-- Navbar Start -->
-    <div class="container-fluid fixed-top">
+    <div class="container-fluid fixed-top px-0">
 
         <!-- Topbar -->
-        <div class="container topbar bg-primary d-none d-lg-block">
-            <div class="d-flex justify-content-between align-items-center gap-3">
-                <div class="top-info ps-1">
-                    <small class="text-white top-info-address" title="{{ $shopStoreInfo['alamat'] }}"><i class="fas fa-map-marker-alt me-1 text-secondary"></i> {{ $shopStoreInfo['alamat'] }}</small>
-                    <small class="text-white top-info-item"><i class="fas fa-phone-alt me-1 text-secondary"></i> {{ $shopStoreInfo['telepon'] }}</small>
-                    <small class="text-white top-info-item"><i class="fas fa-clock me-1 text-secondary"></i> {{ $shopStoreInfo['jam_operasional'] }}</small>
-                </div>
-                <div class="top-link pe-1">
-                    @auth
-                        <span class="text-white">Halo, <strong>{{ Auth::user()->name }}</strong> ({{ strtoupper(Auth::user()->role) }})</span>
-                    @else
-                        <a href="{{ route('login') }}" class="text-white">
-                            <small class="text-white mx-2">
-                                <i class="fas fa-sign-in-alt me-1"></i> Masuk
-                            </small>
-                        </a>
+        <div class="container d-none d-lg-block pt-2">
+            <div class="topbar bg-primary">
+                <div class="d-flex justify-content-between align-items-center gap-3">
+                    <div class="top-info ps-1">
+                        <small class="text-white top-info-address" title="{{ $shopStoreInfo['alamat'] }}"><i class="fas fa-map-marker-alt me-1 text-secondary"></i> {{ $shopStoreInfo['alamat'] }}</small>
+                        <small class="text-white top-info-item"><i class="fas fa-phone-alt me-1 text-secondary"></i> {{ $shopStoreInfo['telepon'] }}</small>
+                        <small class="text-white top-info-item"><i class="fas fa-clock me-1 text-secondary"></i> {{ $shopStoreInfo['jam_operasional'] }}</small>
+                    </div>
+                    <div class="top-link pe-1">
+                        @auth
+                            <span class="text-white">Halo, <strong>{{ Auth::user()->name }}</strong> ({{ strtoupper(Auth::user()->role) }})</span>
+                        @else
+                            <a href="{{ route('login') }}" class="text-white">
+                                <small class="text-white mx-2">
+                                    <i class="fas fa-sign-in-alt me-1"></i> Masuk
+                                </small>
+                            </a>
 
-                        |
+                            |
 
-                        <a href="{{ route('register') }}" class="text-white">
-                            <small class="text-white mx-2">
-                                <i class="fas fa-user-plus me-1"></i> Daftar
-                            </small>
-                        </a>
-                    @endauth
+                            <a href="{{ route('register') }}" class="text-white">
+                                <small class="text-white mx-2">
+                                    <i class="fas fa-user-plus me-1"></i> Daftar
+                                </small>
+                            </a>
+                        @endauth
+                    </div>
                 </div>
             </div>
         </div>
 
         <!-- Main Navbar -->
-        <div class="container px-0">
-            <nav class="navbar navbar-light bg-white navbar-expand-xl">
+        <div class="container">
+            <nav class="navbar navbar-light bg-white navbar-expand-xl px-0">
 
                 <!-- Logo -->
                 <a href="{{ route('home') }}" class="navbar-brand">
@@ -236,9 +259,9 @@
                             @if(Auth::user()->isCustomer())
                                 <a href="{{ route('orders.my') }}" class="nav-item nav-link {{ request()->routeIs('orders.*') ? 'active' : '' }}">Pesanan Saya</a>
                             @elseif(Auth::user()->isKasir())
-                                <a href="{{ route('kasir.dashboard') }}" class="nav-item nav-link text-warning fw-bold">Panel Kasir <i class="fas fa-external-link-alt ms-1"></i></a>
+                                <a href="{{ route('kasir.dashboard') }}" class="nav-item nav-link text-warning">Panel Kasir <i class="fas fa-external-link-alt ms-1"></i></a>
                             @elseif(Auth::user()->isAdmin())
-                                <a href="{{ route('admin.dashboard') }}" class="nav-item nav-link text-success fw-bold">Panel Admin <i class="fas fa-external-link-alt ms-1"></i></a>
+                                <a href="{{ route('admin.dashboard') }}" class="nav-item nav-link text-success">Panel Admin <i class="fas fa-external-link-alt ms-1"></i></a>
                             @endif
                         @endauth
                     </div>
@@ -390,161 +413,108 @@
 
 
     <!-- Footer Start -->
-    <div class="container-fluid bg-dark text-white-50 footer pt-5 mt-5">
-        <div class="container py-5">
-
-            <div class="pb-4 mb-4" style="border-bottom: 1px solid rgba(226, 175, 24, 0.5);">
-                <div class="row g-4 align-items-center">
-
-                    <div class="col-lg-4">
-                        <a href="{{ route('home') }}">
-                            <h1 class="text-primary mb-0">Toko Buah Pak Ridwan</h1>
-                            <p class="text-secondary mb-0">100% Buah Segar Berkualitas</p>
-                        </a>
-                    </div>
-
-                    <div class="col-lg-5">
-                        <p class="mb-0 text-light">
-                            Belanja buah segar harian, parcel sehat, buah lokal & impor langsung ke rumah Anda di
-                            wilayah Pekanbaru!
-                        </p>
-                    </div>
-
-                    <div class="col-lg-3 text-lg-end">
-                        <div class="d-flex justify-content-end pt-3">
-                            <a class="btn btn-outline-secondary me-2 btn-md-square rounded-circle" href="">
-                                <i class="fab fa-whatsapp"></i>
+    <div class="container mt-4 mb-3">
+        <div class="bg-dark text-white-50 footer rounded-4 overflow-hidden shadow-sm">
+            <div class="px-4 px-lg-5 py-4">
+                <div class="pb-3 mb-3" style="border-bottom: 1px solid rgba(226, 175, 24, 0.4);">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-lg-4">
+                            <a href="{{ route('home') }}">
+                                <h4 class="text-primary fw-bold mb-0">Toko Buah Pak Ridwan</h4>
+                                <small class="text-secondary">100% Buah Segar Berkualitas</small>
                             </a>
+                        </div>
+                        <div class="col-lg-5">
+                            <p class="mb-0 text-light small">
+                                Belanja buah segar harian, parcel sehat, buah lokal &amp; impor langsung ke rumah Anda di wilayah Pekanbaru!
+                            </p>
+                        </div>
+                        <div class="col-lg-3 text-lg-end">
+                            <div class="d-flex justify-content-lg-end">
+                                <a class="btn btn-outline-secondary me-2 btn-sm-square rounded-circle" href="{{ $shopWhatsappUrl }}" target="_blank" title="WhatsApp">
+                                    <i class="fab fa-whatsapp"></i>
+                                </a>
+                                <a class="btn btn-outline-secondary me-2 btn-sm-square rounded-circle" href="#">
+                                    <i class="fab fa-facebook-f"></i>
+                                </a>
+                                <a class="btn btn-outline-secondary btn-sm-square rounded-circle" href="#">
+                                    <i class="fab fa-instagram"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-                            <a class="btn btn-outline-secondary me-2 btn-md-square rounded-circle" href="">
-                                <i class="fab fa-facebook-f"></i>
-                            </a>
-
-                            <a class="btn btn-outline-secondary me-2 btn-md-square rounded-circle" href="">
-                                <i class="fab fa-instagram"></i>
+                <div class="row g-4">
+                    <!-- About -->
+                    <div class="col-lg-4 col-md-6">
+                        <div class="footer-item">
+                            <h5 class="text-light mb-2">Tentang Kami</h5>
+                            <p class="mb-3">{{ \Illuminate\Support\Str::limit($shopStoreInfo['tentang_toko'], 140) }}</p>
+                            <a href="{{ route('shop') }}" class="btn btn-sm border-secondary py-2 px-4 rounded-pill text-primary">
+                                Mulai Belanja
                             </a>
                         </div>
                     </div>
 
-                </div>
-            </div>
-
-            <div class="row g-5">
-
-                <!-- About -->
-                <div class="col-lg-4 col-md-6">
-                    <div class="footer-item">
-                        <h4 class="text-light mb-3">Tentang Kami</h4>
-                        <p class="mb-4">Toko Buah Pak Ridwan menyediakan buah-buahan segar terbaik dengan proses sortir higienis setiap hari. Layanan ramah dan harga terjangkau.</p>
-                        <p class="mb-4">{{ \Illuminate\Support\Str::limit($shopStoreInfo['tentang_toko'], 155) }}</p>
-                        <a href="{{ route('shop') }}" class="btn border-secondary py-2 px-4 rounded-pill text-primary">Mulai Belanja</a>
-
-
-                        <p class="mb-4">
-                            Toko Buah Pak Ridwan berdedikasi menyediakan buah-buahan segar terbaik dengan proses sortir
-                            higienis setiap hari. Layanan ramah dan harga terjangkau.
-                        </p>
-
-                        <a href="{{ route('shop') }}" class="btn border-secondary py-2 px-4 rounded-pill text-primary">
-                            Mulai Belanja
-                        </a>
-
-                    </div>
-                </div>
-
-                <!-- Quick Links -->
-                <div class="col-lg-4 col-md-6">
-                    <div class="d-flex flex-column text-start footer-item">
-                        <h4 class="text-light mb-3">Menu Cepat</h4>
-
-                        <a class="btn-link" href="{{ route('home') }}">Beranda</a>
-                        <a class="btn-link" href="{{ route('shop') }}">Katalog Buah Lengkap</a>
-
-                        @if(!Auth::check() || Auth::user()->isCustomer())
-                            <a class="btn-link" href="{{ route('cart') }}">Keranjang Belanja</a>
-                        @endif
-
-                        <a class="btn-link" href="{{ route('contact') }}">Hubungi Toko</a>
-
-                        @auth
-                            @if(Auth::user()->isCustomer())
-                                <a class="btn-link" href="{{ route('orders.my') }}">Pesanan Saya</a>
-
-                            @elseif(Auth::user()->isAdmin())
-                                <a class="btn-link" href="{{ route('admin.dashboard') }}">Panel Admin</a>
-                            @elseif(Auth::user()->isKasir())
-                                <a class="btn-link" href="{{ route('kasir.dashboard') }}">Panel Kasir</a>
+                    <!-- Quick Links -->
+                    <div class="col-lg-4 col-md-6">
+                        <div class="d-flex flex-column text-start footer-item">
+                            <h5 class="text-light mb-2">Menu Cepat</h5>
+                            <a class="btn-link" href="{{ route('home') }}">Beranda</a>
+                            <a class="btn-link" href="{{ route('shop') }}">Katalog Buah Lengkap</a>
+                            @if(!Auth::check() || Auth::user()->isCustomer())
+                                <a class="btn-link" href="{{ route('cart') }}">Keranjang Belanja</a>
                             @endif
-                        @else
-                            <a class="btn-link" href="{{ route('login') }}">Login Akun</a>
-                            <a class="btn-link" href="{{ route('register') }}">Registrasi Pelanggan</a>
-                        @endauth
+                            <a class="btn-link" href="{{ route('contact') }}">Hubungi Toko</a>
+                            @auth
+                                @if(Auth::user()->isCustomer())
+                                    <a class="btn-link" href="{{ route('orders.my') }}">Pesanan Saya</a>
+                                @elseif(Auth::user()->isAdmin())
+                                    <a class="btn-link" href="{{ route('admin.dashboard') }}">Panel Admin</a>
+                                @elseif(Auth::user()->isKasir())
+                                    <a class="btn-link" href="{{ route('kasir.dashboard') }}">Panel Kasir</a>
+                                @endif
+                            @else
+                                <a class="btn-link" href="{{ route('login') }}">Login Akun</a>
+                                <a class="btn-link" href="{{ route('register') }}">Registrasi Pelanggan</a>
+                            @endauth
+                        </div>
+                    </div>
 
+                    <!-- Contact -->
+                    <div class="col-lg-4 col-md-6">
+                        <div class="footer-item">
+                            <h5 class="text-light mb-2">Kontak Toko</h5>
+                            <p class="mb-2"><i class="fas fa-map-marker-alt me-2 text-primary"></i> {{ $shopStoreInfo['alamat'] }}</p>
+                            <p class="mb-2"><i class="fas fa-envelope me-2 text-primary"></i> {{ $shopStoreInfo['email'] }}</p>
+                            <p class="mb-2"><i class="fas fa-phone-alt me-2 text-primary"></i> {{ $shopStoreInfo['telepon'] }}</p>
+                            <p class="mb-0"><i class="fas fa-clock me-2 text-primary"></i> {{ $shopStoreInfo['jam_operasional'] }}</p>
+                        </div>
                     </div>
                 </div>
-
-                <!-- Contact -->
-                <div class="col-lg-4 col-md-6">
-                    <div class="footer-item">
-                        <h4 class="text-light mb-3">Kontak Toko</h4>
-
-
-                        <p>
-                            <i class="fas fa-map-marker-alt me-2 text-primary"></i>
-                            Pekanbaru, Riau, Indonesia
-                        </p>
-
-                        <p>
-                            <i class="fas fa-envelope me-2 text-primary"></i>
-                            info@tokobuahpakridwan.com
-                        </p>
-
-                        <p>
-                            <i class="fas fa-phone-alt me-2 text-primary"></i>
-                            +62 812-3456-7890
-                        </p>
-
-                        <p>
-                            <i class="fas fa-money-bill-wave me-2 text-primary"></i>
-                            Pembayaran: Transfer Bank & COD
-                        </p>
-                        <p><i class="fas fa-map-marker-alt me-2 text-primary"></i> {{ $shopStoreInfo['alamat'] }}</p>
-                        <p><i class="fas fa-envelope me-2 text-primary"></i> {{ $shopStoreInfo['email'] }}</p>
-                        <p><i class="fas fa-phone-alt me-2 text-primary"></i> {{ $shopStoreInfo['telepon'] }}</p>
-                        <p><i class="fas fa-clock me-2 text-primary"></i> {{ $shopStoreInfo['jam_operasional'] }}</p>
-                    </div>
-                </div>
-
             </div>
+
+            <!-- Copyright Start -->
+            <div class="copyright bg-dark px-4 px-lg-5 py-3" style="border-top: 1px solid rgba(255, 255, 255, 0.1);">
+                <div class="row align-items-center small">
+                    <div class="col-md-6 text-center text-md-start mb-2 mb-md-0">
+                        <span class="text-light">
+                            <a href="{{ route('home') }}" class="text-white fw-bold">
+                                <i class="fas fa-copyright text-light me-1"></i>
+                                Toko Buah Pak Ridwan
+                            </a>, All rights reserved.
+                        </span>
+                    </div>
+                    <div class="col-md-6 text-center text-md-end text-white-50">
+                        Projek Bengkel Pemrograman Framework 1 - Kelompok 3 (Puti Salwa, Syafiqah Zahra, Zulfika Madinatul Ilmi)
+                    </div>
+                </div>
+            </div>
+            <!-- Copyright End -->
         </div>
     </div>
     <!-- Footer End -->
-
-
-    <!-- Copyright Start -->
-    <div class="container-fluid copyright bg-dark py-4">
-        <div class="container">
-            <div class="row">
-
-                <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
-                    <span class="text-light">
-                        <a href="#" class="text-white fw-bold">
-                            <i class="fas fa-copyright text-light me-2"></i>
-                            Toko Buah Pak Ridwan
-                        </a>,
-                        All rights reserved.
-                    </span>
-                </div>
-
-                <div class="col-md-6 my-auto text-center text-md-end text-white">
-                    Projek Bengkel Pemrograman Framework 1 - Kelompok 3
-                    (Puti Salwa, Syafiqah Zahra, Zulfika Madinatul Ilmi)
-                </div>
-
-            </div>
-        </div>
-    </div>
-    <!-- Copyright End -->
 
 
     <!-- Back to Top -->

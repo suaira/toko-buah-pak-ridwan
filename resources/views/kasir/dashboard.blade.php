@@ -7,37 +7,37 @@
     <!-- Stat Cards -->
     <div class="row g-4 mb-4">
         <div class="col-sm-6 col-xl-3">
-            <div class="card card-stat bg-white p-4">
+            <div class="card card-stat bg-white p-4 h-100">
                 <div class="d-flex flex-column justify-content-center h-100">
                     <span class="text-muted small fw-bold text-uppercase">Pesanan Menunggu</span>
-                    <h2 class="fw-bold text-danger my-1">{{ $newOrdersCount }}</h2>
+                    <h3 class="fw-bold text-danger my-1">{{ $newOrdersCount }}</h3>
                     <small class="text-danger fw-bold"><i class="fas fa-bell me-1"></i> Perlu Segera Dikonfirmasi</small>
                 </div>
             </div>
         </div>
 
         <div class="col-sm-6 col-xl-3">
-            <div class="card card-stat bg-white p-4">
+            <div class="card card-stat bg-white p-4 h-100">
                 <div class="d-flex flex-column justify-content-center h-100">
                     <span class="text-muted small fw-bold text-uppercase">Sedang Diproses</span>
-                    <h2 class="fw-bold text-primary my-1">{{ $processingCount }}</h2>
-                    <small class="text-muted">Dalam penyiapan & sortir</small>
+                    <h3 class="fw-bold text-primary my-1">{{ $processingCount }}</h3>
+                    <small class="text-muted">Dalam penyiapan &amp; sortir</small>
                 </div>
             </div>
         </div>
 
         <div class="col-sm-6 col-xl-3">
-            <div class="card card-stat bg-white p-4">
+            <div class="card card-stat bg-white p-4 h-100">
                 <div class="d-flex flex-column justify-content-center h-100">
                     <span class="text-muted small fw-bold text-uppercase">Siap / Diantar</span>
-                    <h2 class="fw-bold text-info my-1">{{ $readyOrShippedCount }}</h2>
+                    <h3 class="fw-bold text-info my-1">{{ $readyOrShippedCount }}</h3>
                     <small class="text-muted">Siap diambil / diantar kurir</small>
                 </div>
             </div>
         </div>
 
         <div class="col-sm-6 col-xl-3">
-            <div class="card card-stat bg-white p-4">
+            <div class="card card-stat bg-white p-4 h-100">
                 <div class="d-flex flex-column justify-content-center h-100">
                     <span class="text-muted small fw-bold text-uppercase">Penjualan Hari Ini</span>
                     <h3 class="fw-bold text-success my-1">Rp {{ number_format($todaySales, 0, ',', '.') }}</h3>
