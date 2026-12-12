@@ -14,19 +14,23 @@
 
     // Fixed Navbar
     $(window).scroll(function () {
+        var $fixedTop = $('.fixed-top');
+        var $topbarWrap = $fixedTop.find('.topbar-wrap');
         if ($(window).width() < 992) {
-            if ($(this).scrollTop() > 55) {
-                $('.fixed-top').addClass('shadow');
+            $fixedTop.css('top', 0);
+            if ($(this).scrollTop() > 40) {
+                $fixedTop.addClass('shadow');
             } else {
-                $('.fixed-top').removeClass('shadow');
+                $fixedTop.removeClass('shadow');
             }
         } else {
-            if ($(this).scrollTop() > 55) {
-                $('.fixed-top').addClass('shadow').css('top', -55);
+            var topbarOffset = $topbarWrap.length ? $topbarWrap.outerHeight() : 0;
+            if ($(this).scrollTop() > 40 && topbarOffset > 0) {
+                $fixedTop.addClass('shadow').css('top', -topbarOffset);
             } else {
-                $('.fixed-top').removeClass('shadow').css('top', 0);
+                $fixedTop.removeClass('shadow').css('top', 0);
             }
-        } 
+        }
     });
     
     

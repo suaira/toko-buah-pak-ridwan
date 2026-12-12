@@ -4,20 +4,22 @@
 
 @section('styles')
 <style>
-    /* Jarak hero Beranda agar sejajar kanan-kiri dengan container */
+    /* Jarak hero Beranda agar sejajar kanan-kiri dan tidak berjarak jauh dari navbar */
     .hero-wrap {
-        padding-top: 118px;
+        padding-top: 8px;
     }
     .hero-header {
         margin-top: 0 !important;
-        padding-top: 2.5rem !important;
+        padding-top: 2rem !important;
+        padding-bottom: 2rem !important;
     }
     @media (max-width: 991.98px) {
         .hero-wrap {
-            padding-top: 76px;
+            padding-top: 6px;
         }
         .hero-header {
-            padding-top: 1.75rem !important;
+            padding-top: 1.5rem !important;
+            padding-bottom: 1.5rem !important;
         }
     }
 
@@ -283,7 +285,7 @@
                             <div>
                                 <h6 class="mb-0 fw-bold text-dark">{{ $promo->nama_promo }}</h6>
                                 <p class="mb-0 text-muted small">
-                                    Berlaku untuk: <strong>{{ $promo->produk ? $promo->produk->nama_produk : 'Semua Buah' }}</strong> (Min. beli {{ floatval($promo->min_jumlah) }} {{ $promo->produk ? $promo->produk->satuan : 'kg/item' }})
+                                    Berlaku untuk: <strong>{{ $promo->produk ? $promo->produk->nama_produk : 'Semua Buah' }}</strong> (Min. beli {{ floatval($promo->min_jumlah) }} {{ $promo->produk ? $promo->produk->satuan : 'kg/gram/item' }})
                                 </p>
                             </div>
                         </div>

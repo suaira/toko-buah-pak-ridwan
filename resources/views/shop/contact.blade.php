@@ -41,8 +41,8 @@
 @section('content')
 
 <!-- Contact Start -->
-<div class="container-fluid contact py-5">
-    <div class="container py-5">
+<div class="container-fluid contact py-4">
+    <div class="container py-2">
         <div class="p-4 p-lg-5 bg-light rounded-4 border shadow-sm">
             <div class="row g-4">
                 <div class="col-12">
@@ -147,6 +147,28 @@
                                 </div>
                             </div>
 
+                            <!-- Instagram Resmi -->
+                            @php
+                                $contactInstagram = $storeInfo['instagram'] ?? '@rdwbuahsegar2';
+                                $contactInstagramUrl = \App\Support\StoreInfo::instagramUrl($contactInstagram);
+                            @endphp
+                            <div class="col-md-6">
+                                <div class="info-tile d-flex align-items-start gap-3">
+                                    <div class="info-tile-icon" style="background: rgba(236, 72, 153, 0.14); color: #db2777;">
+                                        <i class="fab fa-instagram"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <span class="text-uppercase text-muted fw-bold d-block mb-1" style="font-size: 0.72rem; letter-spacing: 0.8px;">Instagram Resmi</span>
+                                        <h5 class="fw-bold text-dark mb-1">
+                                            <a href="{{ $contactInstagramUrl }}" target="_blank" rel="noopener noreferrer" class="text-dark text-decoration-none">
+                                                {{ $contactInstagram }}
+                                            </a>
+                                        </h5>
+                                        <p class="mb-0 text-muted">Update stok buah segar, promo harian, &amp; info parsel</p>
+                                    </div>
+                                </div>
+                            </div>
+
                             <!-- Item Info Tambahan (Hasil Tambah/Edit/Hapus Owner) -->
                             @foreach($storeInfo['info_tambahan'] as $item)
                                 <div class="col-md-6">
@@ -235,16 +257,20 @@
                             <input type="email" name="email" class="form-control" value="{{ old('email', $storeInfo['email']) }}" required>
                         </div>
 
-                        <div class="col-md-7">
+                        <div class="col-md-6">
                             <label class="form-label fw-semibold">Telepon / WhatsApp <span class="text-danger">*</span></label>
                             <input type="text" name="telepon" class="form-control" value="{{ old('telepon', $storeInfo['telepon']) }}" placeholder="+62 812-3456-7890" required>
                         </div>
-                        <div class="col-md-5">
+                        <div class="col-md-6">
                             <label class="form-label fw-semibold">Keterangan Telepon</label>
                             <input type="text" name="catatan_telepon" class="form-control" value="{{ old('catatan_telepon', $storeInfo['catatan_telepon']) }}" placeholder="Layanan Cepat">
                         </div>
 
-                        <div class="col-12">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Instagram Toko</label>
+                            <input type="text" name="instagram" class="form-control" value="{{ old('instagram', $storeInfo['instagram'] ?? '@rdwbuahsegar2') }}" placeholder="@rdwbuahsegar2">
+                        </div>
+                        <div class="col-md-6">
                             <label class="form-label fw-semibold">Alamat Toko <span class="text-danger">*</span></label>
                             <input type="text" name="alamat" class="form-control" value="{{ old('alamat', $storeInfo['alamat']) }}" required>
                         </div>

@@ -5,8 +5,8 @@
 @section('content')
 
 <!-- Cart Page Start -->
-<div class="container-fluid py-5">
-    <div class="container py-5">
+<div class="container-fluid py-4">
+    <div class="container py-2">
         @if($cartItems->isEmpty())
             <div class="text-center py-5 bg-light rounded-4 border shadow-sm">
                 <i class="fas fa-shopping-basket fa-4x text-muted mb-3"></i>
@@ -82,7 +82,11 @@
                                         </button>
                                         <input type="number" name="jumlah" class="qty-input"
                                                value="{{ floatval($item['jumlah']) }}"
-                                               min="1" max="{{ floatval($item['produk']->stok) }}" step="1"
+                                               min="{{ $item['produk']->satuan === 'kg' ? '0.1' : '1' }}"
+                                               max="{{ floatval($item['produk']->stok) }}"
+                                               step="any"
+                                               data-step="{{ $item['produk']->satuan === 'gram' ? 50 : 1 }}"
+                                               data-min="{{ $item['produk']->satuan === 'kg' ? '0.1' : '1' }}"
                                                aria-label="Jumlah beli">
                                         <button type="button" class="qty-btn btn-plus" aria-label="Tambah jumlah">
                                             <i class="fa fa-plus"></i>
@@ -289,9 +293,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function refreshButtons(box) {
         const input = box.querySelector('.qty-input');
-        const max = parseFloat(input.max) || 999;
-        const val = parseFloat(input.value) || 1;
-        box.querySelector('.btn-minus').disabled = val <= 1;
+        const min = parseFloat(input.dataset.min) || 1;
+        const max = parseFloat(input.max) || 999999;
+        const val = parseFloat(input.value) || min;
+        box.querySelector('.btn-minus').disabled = val <= min;
         box.querySelector('.btn-plus').disabled  = val >= max;
     }
 
@@ -304,18 +309,20 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.qty-form').forEach(form => {
         const box   = form.querySelector('.qty-box');
         const input = form.querySelector('.qty-input');
-        const max   = parseFloat(input.max) || 999;
+        const min   = parseFloat(input.dataset.min) || 1;
+        const step  = parseFloat(input.dataset.step) || 1;
+        const max   = parseFloat(input.max) || 999999;
 
         function setValue(v) {
-            v = Math.min(Math.max(v, 1), max);   // batasi 1 sampai stok
+            v = Math.min(Math.max(Math.round(v * 100) / 100, min), max);
             input.value = v;
             refreshButtons(box);
             kirimSetelahJeda(form);
         }
 
-        form.querySelector('.btn-minus').addEventListener('click', () => setValue((parseFloat(input.value) || 1) - 1));
-        form.querySelector('.btn-plus').addEventListener('click',  () => setValue((parseFloat(input.value) || 1) + 1));
-        input.addEventListener('change', () => setValue(parseFloat(input.value) || 1));
+        form.querySelector('.btn-minus').addEventListener('click', () => setValue((parseFloat(input.value) || min) - step));
+        form.querySelector('.btn-plus').addEventListener('click',  () => setValue((parseFloat(input.value) || min) + step));
+        input.addEventListener('change', () => setValue(parseFloat(input.value) || min));
         form.addEventListener('submit', saveSelection);
 
         refreshButtons(box);

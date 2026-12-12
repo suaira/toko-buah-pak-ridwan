@@ -120,7 +120,7 @@
 <!-- Judul Khusus Cetak (Hanya muncul saat print) -->
 <div class="print-title">
     <h3 class="fw-bold mb-1">Laporan Rekap Tutup Kasir Harian</h3>
-    <p class="mb-0">Toko Buah Pak Ridwan</p>
+    <p class="mb-0">Toko Buah Pak Ridwan &bull; Instagram: {{ \App\Support\StoreInfo::all()['instagram'] ?? '@rdwbuahsegar2' }}</p>
     <p class="mb-3">Tanggal: {{ date('d F Y', strtotime($date)) }}</p>
     <hr>
 </div>

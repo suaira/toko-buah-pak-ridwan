@@ -18,6 +18,7 @@ class StoreInfo
             'email' => 'admin@tokobuahpakridwan.com',
             'telepon' => '+62 812-3456-7890',
             'catatan_telepon' => 'Layanan Cepat',
+            'instagram' => '@rdwbuahsegar2',
             'jam_operasional' => 'Senin - Minggu: 07.30 - 21.30 WIB',
             'keunggulan' => [
                 'Sortir kesegaran setiap pagi',
@@ -85,5 +86,20 @@ class StoreInfo
         }
 
         return 'https://wa.me/' . ($digits ?: '6281234567890');
+    }
+
+    public static function instagramUrl(?string $instagram = null): string
+    {
+        $raw = trim((string) ($instagram ?? self::all()['instagram'] ?? '@rdwbuahsegar2'));
+        if ($raw === '') {
+            return 'https://www.instagram.com/rdwbuahsegar2/';
+        }
+
+        if (preg_match('/^https?:\/\//i', $raw)) {
+            return $raw;
+        }
+
+        $handle = ltrim($raw, '@/');
+        return 'https://www.instagram.com/' . ($handle !== '' ? $handle : 'rdwbuahsegar2') . '/';
     }
 }

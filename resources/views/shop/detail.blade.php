@@ -5,8 +5,8 @@
 @section('content')
 
 <!-- Single Product Start -->
-<div class="container-fluid py-5 mt-4">
-    <div class="container py-5">
+<div class="container-fluid py-4">
+    <div class="container py-2">
         <div class="row g-4 mb-5">
             <div class="col-lg-8 col-xl-9">
                 <div class="row g-4">
@@ -59,22 +59,52 @@
 
                         <!-- Form Tambah ke Keranjang -->
                         @if($produk->stok > 0)
+                            @php
+                                $defaultQty = $produk->satuan === 'gram' ? min(100, (float) $produk->stok) : min(1, (float) $produk->stok);
+                                $minQty = $produk->satuan === 'kg' ? 0.1 : 1;
+                                $stepQty = $produk->satuan === 'gram' ? 50 : 1;
+                            @endphp
                             <form action="{{ route('cart.add') }}" method="POST">
                                 @csrf
                                 <input type="hidden" name="id_produk" value="{{ $produk->id_produk }}">
-                                
-                                <div class="input-group quantity mb-4" style="width: 180px;">
-                                    <div class="input-group-btn">
-                                        <button type="button" class="btn btn-sm btn-minus rounded-circle bg-light border" onclick="decreaseQty()">
-                                            <i class="fa fa-minus"></i>
-                                        </button>
+
+                                @if($produk->satuan === 'gram')
+                                    <div class="mb-2 d-flex flex-wrap gap-2">
+                                        @foreach([100, 250, 500, 1000] as $presetGram)
+                                            @if($produk->stok >= $presetGram)
+                                                <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold" onclick="setGramPreset({{ $presetGram }})">
+                                                    {{ $presetGram }} gram
+                                                </button>
+                                            @endif
+                                        @endforeach
                                     </div>
-                                    <input type="number" id="qtyInput" name="jumlah" class="form-control form-control-sm text-center border-0 fw-bold fs-5" value="1" min="1" max="{{ $produk->stok }}" step="{{ $produk->satuan == 'kg' ? '1' : '1' }}">
-                                    <div class="input-group-btn">
-                                        <button type="button" class="btn btn-sm btn-plus rounded-circle bg-light border" onclick="increaseQty()">
-                                            <i class="fa fa-plus"></i>
-                                        </button>
+                                @endif
+
+                                <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+                                    <div class="input-group quantity" style="width: 195px;">
+                                        <div class="input-group-btn">
+                                            <button type="button" class="btn btn-sm rounded-circle bg-light border" onclick="decreaseQty()">
+                                                <i class="fa fa-minus"></i>
+                                            </button>
+                                        </div>
+                                        <input type="number" id="qtyInput" name="jumlah" class="form-control form-control-sm text-center border-0 fw-bold fs-5"
+                                               value="{{ floatval($defaultQty) }}"
+                                               min="{{ $minQty }}"
+                                               max="{{ floatval($produk->stok) }}"
+                                               step="any"
+                                               data-step="{{ $stepQty }}"
+                                               data-min="{{ $minQty }}"
+                                               oninput="updateSubtotalPreview()">
+                                        <div class="input-group-btn">
+                                            <button type="button" class="btn btn-sm rounded-circle bg-light border" onclick="increaseQty()">
+                                                <i class="fa fa-plus"></i>
+                                            </button>
+                                        </div>
                                     </div>
+                                    <span class="text-muted fw-semibold">{{ $produk->satuan }}</span>
+                                    <span class="badge bg-light text-dark border px-3 py-2 fs-6" id="detailSubtotalPreview">
+                                        Estimasi: Rp {{ number_format($produk->harga * $defaultQty, 0, ',', '.') }}
+                                    </span>
                                 </div>
 
                                 <div class="d-flex gap-2">
@@ -189,21 +219,43 @@
 
 @section('scripts')
 <script>
+    const detailUnitPrice = {{ (float) $produk->harga }};
+
+    function updateSubtotalPreview() {
+        const input = document.getElementById('qtyInput');
+        const preview = document.getElementById('detailSubtotalPreview');
+        if (!input || !preview) return;
+        const qty = parseFloat(input.value) || 0;
+        const total = Math.round(qty * detailUnitPrice);
+        preview.textContent = 'Estimasi: Rp ' + total.toLocaleString('id-ID');
+    }
+
+    function setGramPreset(val) {
+        const input = document.getElementById('qtyInput');
+        if (!input) return;
+        const max = parseFloat(input.getAttribute('max')) || 999999;
+        input.value = Math.min(val, max);
+        updateSubtotalPreview();
+    }
+
     function decreaseQty() {
         const input = document.getElementById('qtyInput');
-        let current = parseFloat(input.value) || 1;
-        if (current > 1) {
-            input.value = current - 1;
-        }
+        const min = parseFloat(input.dataset.min) || 1;
+        const step = parseFloat(input.dataset.step) || 1;
+        let current = parseFloat(input.value) || min;
+        let next = Math.max(min, Math.round((current - step) * 100) / 100);
+        input.value = next;
+        updateSubtotalPreview();
     }
 
     function increaseQty() {
         const input = document.getElementById('qtyInput');
-        const max = parseFloat(input.getAttribute('max')) || 999;
-        let current = parseFloat(input.value) || 1;
-        if (current < max) {
-            input.value = current + 1;
-        }
+        const max = parseFloat(input.getAttribute('max')) || 999999;
+        const step = parseFloat(input.dataset.step) || 1;
+        let current = parseFloat(input.value) || 0;
+        let next = Math.min(max, Math.round((current + step) * 100) / 100);
+        input.value = next;
+        updateSubtotalPreview();
     }
 </script>
 @endsection

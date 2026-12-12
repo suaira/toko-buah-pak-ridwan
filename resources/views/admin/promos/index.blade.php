@@ -43,7 +43,7 @@
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label fw-bold small text-uppercase text-muted">Min. Beli <sup>*</sup></label>
-                            <input type="number" step="0.1" name="min_jumlah" class="form-control" placeholder="3.0" min="0" value="0" required>
+                            <input type="number" step="any" name="min_jumlah" class="form-control" placeholder="3 (atau 500 utk gram)" min="0" value="0" required>
                         </div>
                     </div>
 
@@ -209,7 +209,7 @@
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label fw-bold">Min. Jumlah Beli <sup>*</sup></label>
-                            <input type="number" step="0.1" name="min_jumlah" class="form-control" value="{{ floatval($promo->min_jumlah) }}" min="0" required>
+                            <input type="number" step="any" name="min_jumlah" class="form-control" value="{{ floatval($promo->min_jumlah) }}" min="0" required>
                         </div>
                     </div>
 

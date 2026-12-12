@@ -10,8 +10,8 @@
 
 @section('content')
 
-<div class="{{ Auth::user()->isCustomer() ? 'container-fluid py-5' : 'py-2' }}">
-    <div class="{{ Auth::user()->isCustomer() ? 'container py-5' : 'container-fluid px-0' }}">
+<div class="{{ Auth::user()->isCustomer() ? 'container-fluid py-4' : 'py-2' }}">
+    <div class="{{ Auth::user()->isCustomer() ? 'container py-2' : 'container-fluid px-0' }}">
         <div class="row justify-content-center">
             <div class="col-md-9 col-lg-7">
                 <div class="card border rounded-4 shadow-sm overflow-hidden">

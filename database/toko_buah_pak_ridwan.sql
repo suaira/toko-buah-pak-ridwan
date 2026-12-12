@@ -71,7 +71,7 @@ CREATE TABLE `produk` (
   `id_kategori` bigint(20) UNSIGNED NOT NULL,
   `nama_produk` varchar(255) NOT NULL,
   `deskripsi` text DEFAULT NULL,
-  `satuan` enum('kg','pcs') NOT NULL DEFAULT 'kg',
+  `satuan` enum('kg','gram','pcs') NOT NULL DEFAULT 'kg',
   `harga` decimal(12,2) NOT NULL,
   `stok` decimal(10,2) NOT NULL DEFAULT 0.00,
   `gambar` varchar(255) DEFAULT NULL,

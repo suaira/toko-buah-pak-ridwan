@@ -152,27 +152,32 @@
     }
 
     function addToPos(id, name, price, unit, stock, promoPercent, promoMin) {
+        stock = parseFloat(stock);
         if (stock <= 0) {
             alert('Stok buah ini habis.');
             return;
         }
 
+        const defaultQty = unit === 'gram' ? Math.min(100, stock) : Math.min(1, stock);
+        const stepQty = unit === 'gram' ? 50 : 1;
+
         if (posItems[id]) {
-            if (posItems[id].qty + 1 > stock) {
+            const nextQty = Math.min(stock, posItems[id].qty + stepQty);
+            if (posItems[id].qty >= stock) {
                 alert('Mencapai batas stok yang tersedia (' + stock + ' ' + unit + ')');
                 return;
             }
-            posItems[id].qty += 1;
+            posItems[id].qty = Math.round(nextQty * 100) / 100;
         } else {
             posItems[id] = {
                 id: id,
                 name: name,
                 price: parseFloat(price),
                 unit: unit,
-                stock: parseFloat(stock),
+                stock: stock,
                 promoPercent: parseFloat(promoPercent) || 0,
                 promoMin: parseFloat(promoMin) || 0,
-                qty: 1
+                qty: Math.round(defaultQty * 100) / 100
             };
         }
         renderPos();
@@ -180,14 +185,29 @@
 
     function changePosQty(id, delta) {
         if (!posItems[id]) return;
-        let newQty = posItems[id].qty + delta;
+        const stepQty = posItems[id].unit === 'gram' ? 50 : 1;
+        let newQty = Math.round((posItems[id].qty + (delta * stepQty)) * 100) / 100;
         if (newQty <= 0) {
             delete posItems[id];
         } else if (newQty > posItems[id].stock) {
+            posItems[id].qty = posItems[id].stock;
             alert('Melebihi sisa stok (' + posItems[id].stock + ' ' + posItems[id].unit + ')');
-            return;
         } else {
             posItems[id].qty = newQty;
+        }
+        renderPos();
+    }
+
+    function setPosQty(id, rawValue) {
+        if (!posItems[id]) return;
+        let val = parseFloat(rawValue);
+        if (isNaN(val) || val <= 0) {
+            delete posItems[id];
+        } else if (val > posItems[id].stock) {
+            alert('Melebihi sisa stok (' + posItems[id].stock + ' ' + posItems[id].unit + ')');
+            posItems[id].qty = posItems[id].stock;
+        } else {
+            posItems[id].qty = Math.round(val * 100) / 100;
         }
         renderPos();
     }
@@ -241,9 +261,9 @@
                     </div>
                     <div class="d-flex align-items-center">
                         <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 rounded-circle" onclick="changePosQty(${id}, -1)">-</button>
-                        <span class="mx-2 fw-bold text-dark">${item.qty}</span>
+                        <input type="number" step="any" min="0.1" max="${item.stock}" value="${item.qty}" onchange="setPosQty(${id}, this.value)" class="form-control form-control-sm text-center fw-bold mx-1 px-1" style="width: 68px;" aria-label="Jumlah ${item.unit}">
                         <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 rounded-circle" onclick="changePosQty(${id}, 1)">+</button>
-                        <span class="ms-3 fw-bold text-dark text-end" style="min-width: 75px;">Rp ${netSubtotal.toLocaleString('id-ID')}</span>
+                        <span class="ms-2 fw-bold text-dark text-end" style="min-width: 78px;">Rp ${Math.round(netSubtotal).toLocaleString('id-ID')}</span>
                     </div>
 
                     <input type="hidden" name="items[${index}][id_produk]" value="${item.id}">

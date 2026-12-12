@@ -35,8 +35,9 @@
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label fw-bold">Satuan Penjualan <sup>*</sup></label>
-                            <select name="satuan" class="form-select @error('satuan') is-invalid @enderror" required>
+                            <select name="satuan" id="satuanSelect" class="form-select @error('satuan') is-invalid @enderror" required>
                                 <option value="kg" {{ old('satuan') == 'kg' ? 'selected' : '' }}>Kilogram (kg)</option>
+                                <option value="gram" {{ old('satuan') == 'gram' ? 'selected' : '' }}>Gram (gram)</option>
                                 <option value="pcs" {{ old('satuan') == 'pcs' ? 'selected' : '' }}>Buah / Pack (pcs)</option>
                             </select>
                             @error('satuan') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -46,12 +47,14 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label class="form-label fw-bold">Harga per Satuan (Rp) <sup>*</sup></label>
-                            <input type="number" name="harga" class="form-control @error('harga') is-invalid @enderror" value="{{ old('harga') }}" placeholder="Contoh: 35000" min="0" required>
+                            <input type="number" step="any" name="harga" id="hargaInput" class="form-control @error('harga') is-invalid @enderror" value="{{ old('harga') }}" placeholder="Contoh: 35000" min="0" required>
+                            <small class="text-muted" id="hargaHint">Masukkan harga jual per 1 kg (misal: 35000).</small>
                             @error('harga') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label class="form-label fw-bold">Stok Awal <sup>*</sup></label>
-                            <input type="number" step="0.1" name="stok" class="form-control @error('stok') is-invalid @enderror" value="{{ old('stok', 0) }}" placeholder="Contoh: 50" min="0" required>
+                            <label class="form-label fw-bold">Stok Awal (<span id="stokSatuanLabel">kg</span>) <sup>*</sup></label>
+                            <input type="number" step="any" name="stok" id="stokInput" class="form-control @error('stok') is-invalid @enderror" value="{{ old('stok', 0) }}" placeholder="Contoh: 50" min="0" required>
+                            <small class="text-muted" id="stokHint">Contoh: 50 kg.</small>
                             @error('stok') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
                     </div>
@@ -84,4 +87,41 @@
         </div>
     </div>
 </div>
+@endsection
+
+@section('scripts')
+<script>
+    (function () {
+        const satuan = document.getElementById('satuanSelect');
+        const label = document.getElementById('stokSatuanLabel');
+        const hargaInput = document.getElementById('hargaInput');
+        const stokInput = document.getElementById('stokInput');
+        const hargaHint = document.getElementById('hargaHint');
+        const stokHint = document.getElementById('stokHint');
+
+        function updateHints() {
+            const val = satuan.value;
+            label.textContent = val;
+            if (val === 'gram') {
+                hargaInput.placeholder = 'Contoh: 50 (Rp 50 per gram)';
+                stokInput.placeholder = 'Contoh: 5000';
+                hargaHint.textContent = 'Masukkan harga jual per 1 gram (misal: 50 untuk Rp 5.000 / 100 gram).';
+                stokHint.textContent = 'Masukkan total stok dalam gram (misal: 5000 untuk 5 kg).';
+            } else if (val === 'pcs') {
+                hargaInput.placeholder = 'Contoh: 25000';
+                stokInput.placeholder = 'Contoh: 30';
+                hargaHint.textContent = 'Masukkan harga jual per 1 buah/pack (pcs).';
+                stokHint.textContent = 'Contoh: 30 pcs.';
+            } else {
+                hargaInput.placeholder = 'Contoh: 35000';
+                stokInput.placeholder = 'Contoh: 50';
+                hargaHint.textContent = 'Masukkan harga jual per 1 kg (misal: 35000).';
+                stokHint.textContent = 'Contoh: 50 kg.';
+            }
+        }
+
+        satuan?.addEventListener('change', updateHints);
+        updateHints();
+    })();
+</script>
 @endsection

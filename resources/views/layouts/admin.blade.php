@@ -461,13 +461,18 @@
     </div>
 
     <!-- Main Content -->
+    @php
+        $adminStoreInfo = \App\Support\StoreInfo::all();
+        $adminInstagram = $adminStoreInfo['instagram'] ?? '@rdwbuahsegar2';
+        $adminInstagramUrl = \App\Support\StoreInfo::instagramUrl($adminInstagram);
+    @endphp
     <div class="main-content">
         <!-- Print Header -->
         <div class="d-none d-print-block border-bottom pb-2 mb-3">
             <div class="d-flex justify-content-between align-items-end">
                 <div>
                     <h4 class="fw-bold mb-0">Toko Buah Pak Ridwan</h4>
-                    <div class="text-muted small">@yield('page_title', 'Laporan Toko Buah')</div>
+                    <div class="text-muted small">@yield('page_title', 'Laporan Toko Buah') &bull; Instagram: {{ $adminInstagram }}</div>
                 </div>
                 <div class="text-end small text-muted">
                     Dicetak: {{ now()->translatedFormat('d F Y, H:i') }} WIB
@@ -487,6 +492,9 @@
                 </div>
             </div>
             <div class="d-flex align-items-center gap-2">
+                <a href="{{ $adminInstagramUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-light rounded-pill px-3 py-2 border d-none d-sm-inline-flex align-items-center" title="Instagram Resmi Toko">
+                    <i class="fab fa-instagram text-danger me-2"></i>{{ $adminInstagram }}
+                </a>
                 <a href="{{ route('profile') }}" class="btn btn-light rounded-pill px-3 py-2 border">
                     <i class="fas fa-user-circle me-1"></i> Profil
                 </a>

@@ -41,14 +41,14 @@
                                 </td>
                                 <td class="text-end fw-bold">Rp {{ number_format($p->harga, 0, ',', '.') }} <small class="text-muted">/{{ $p->satuan }}</small></td>
                                 <td class="text-center">
-                                    <h6 class="mb-0 fw-bold {{ $p->stok <= 10 ? 'text-danger' : 'text-success' }}">
+                                    <h6 class="mb-0 fw-bold {{ $p->is_habis || $p->is_menipis ? 'text-danger' : 'text-success' }}">
                                         {{ floatval($p->stok) }} {{ $p->satuan }}
                                     </h6>
                                 </td>
                                 <td class="text-end pe-4">
-                                    @if($p->stok <= 0)
+                                    @if($p->is_habis)
                                         <span class="badge bg-danger rounded-pill px-3 py-1">HABIS</span>
-                                    @elseif($p->stok <= 10)
+                                    @elseif($p->is_menipis)
                                         <span class="badge bg-warning text-dark rounded-pill px-3 py-1">MENIPIS</span>
                                     @else
                                         <span class="badge bg-success rounded-pill px-3 py-1">TERSEDIA</span>

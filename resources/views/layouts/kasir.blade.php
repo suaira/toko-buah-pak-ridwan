@@ -347,13 +347,18 @@
     </div>
 
     <!-- Main Content -->
+    @php
+        $kasirStoreInfo = \App\Support\StoreInfo::all();
+        $kasirInstagram = $kasirStoreInfo['instagram'] ?? '@rdwbuahsegar2';
+        $kasirInstagramUrl = \App\Support\StoreInfo::instagramUrl($kasirInstagram);
+    @endphp
     <div class="main-content">
         <!-- Print Header -->
         <div class="d-none d-print-block border-bottom pb-2 mb-3">
             <div class="d-flex justify-content-between align-items-end">
                 <div>
                     <h4 class="fw-bold mb-0">Toko Buah Pak Ridwan</h4>
-                    <div class="text-muted small">@yield('page_title', 'Laporan Kasir')</div>
+                    <div class="text-muted small">@yield('page_title', 'Laporan Kasir') &bull; Instagram: {{ $kasirInstagram }}</div>
                 </div>
                 <div class="text-end small text-muted">
                     Dicetak: {{ now()->translatedFormat('d F Y, H:i') }} WIB
@@ -380,6 +385,9 @@
 
             <!-- Tombol berdasarkan halaman -->
             <div class="d-flex align-items-center gap-2">
+                <a href="{{ $kasirInstagramUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-light rounded-pill px-3 py-2 border d-none d-sm-inline-flex align-items-center" title="Instagram Resmi Toko">
+                    <i class="fab fa-instagram text-danger me-2"></i>{{ $kasirInstagram }}
+                </a>
                 {{-- Tombol Profil hanya di Dashboard --}}
                 @if(request()->routeIs('kasir.dashboard'))
                     <a href="{{ route('profile') }}" class="btn btn-light rounded-pill px-3 py-2 border">

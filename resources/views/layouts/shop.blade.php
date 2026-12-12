@@ -121,7 +121,22 @@
             border-color: #81c408 !important;
         }
         main {
-            padding-top: 40px;
+            padding-top: 126px;
+        }
+        @media (max-width: 991.98px) {
+            main {
+                padding-top: 78px;
+            }
+        }
+        .fixed-top .navbar {
+            height: auto !important;
+            min-height: 68px;
+            padding-top: 8px !important;
+            padding-bottom: 8px !important;
+        }
+        .fixed-top .navbar-brand h1 {
+            font-size: clamp(1.55rem, 2.2vw, 2.05rem);
+            line-height: 1.1;
         }
         /* Lebar penuh sejajar kanan-kiri agar tidak mengumpul di tengah layar lebar */
         .fixed-top .container,
@@ -141,7 +156,7 @@
             align-items: center;
         }
         .navbar .navbar-nav .nav-link {
-            padding: 10px 16px !important;
+            padding: 8px 15px !important;
             font-size: 15px !important;
             font-weight: 500 !important;
             line-height: 1.4 !important;
@@ -150,7 +165,7 @@
             align-items: center;
         }
         .topbar {
-            padding: 10px 24px !important;
+            padding: 8px 22px !important;
             border-radius: 50px !important;
         }
         .topbar .top-info,
@@ -165,7 +180,7 @@
             flex-wrap: nowrap;
         }
         .topbar .top-info-address {
-            max-width: 300px;
+            max-width: clamp(200px, 28vw, 430px);
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -194,6 +209,8 @@
     @php
         $shopStoreInfo = \App\Support\StoreInfo::all();
         $shopWhatsappUrl = \App\Support\StoreInfo::whatsappUrl($shopStoreInfo['telepon']);
+        $shopInstagram = $shopStoreInfo['instagram'] ?? '@rdwbuahsegar2';
+        $shopInstagramUrl = \App\Support\StoreInfo::instagramUrl($shopInstagram);
     @endphp
 
     <!-- Spinner Start -->
@@ -208,13 +225,16 @@
     <div class="container-fluid fixed-top px-0">
 
         <!-- Topbar -->
-        <div class="container d-none d-lg-block pt-2">
+        <div class="container d-none d-lg-block pt-2 topbar-wrap">
             <div class="topbar bg-primary">
                 <div class="d-flex justify-content-between align-items-center gap-3">
                     <div class="top-info ps-1">
                         <small class="text-white top-info-address" title="{{ $shopStoreInfo['alamat'] }}"><i class="fas fa-map-marker-alt me-1 text-secondary"></i> {{ $shopStoreInfo['alamat'] }}</small>
                         <small class="text-white top-info-item"><i class="fas fa-phone-alt me-1 text-secondary"></i> {{ $shopStoreInfo['telepon'] }}</small>
                         <small class="text-white top-info-item"><i class="fas fa-clock me-1 text-secondary"></i> {{ $shopStoreInfo['jam_operasional'] }}</small>
+                        <a href="{{ $shopInstagramUrl }}" target="_blank" rel="noopener noreferrer" class="text-white top-info-item text-decoration-none" title="Instagram Toko">
+                            <small class="text-white"><i class="fab fa-instagram me-1 text-secondary"></i> {{ $shopInstagram }}</small>
+                        </a>
                     </div>
                     <div class="top-link pe-1">
                         @auth
@@ -387,40 +407,39 @@
     <!-- Navbar End -->
 
 
-    <!-- Flash Messages -->
-    <div class="container" style="margin-top: 130px; margin-bottom: -100px; position: relative; z-index: 100;">
-
-        @if(session('success'))
-            <div class="alert alert-success alert-dismissible fade show shadow-sm rounded-3 d-flex align-items-center"
-                role="alert">
-                <i class="fas fa-check-circle fa-lg me-3 text-success"></i>
-                <div class="flex-grow-1">{{ session('success') }}</div>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        @endif
-
-        @if(session('error'))
-            <div class="alert alert-danger alert-dismissible fade show shadow-sm rounded-3 d-flex align-items-center"
-                role="alert">
-                <i class="fas fa-exclamation-circle fa-lg me-3 text-danger"></i>
-                <div class="flex-grow-1">{{ session('error') }}</div>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        @endif
-
-        @if(session('info'))
-            <div class="alert alert-info alert-dismissible fade show shadow-sm rounded-3 d-flex align-items-center"
-                role="alert">
-                <i class="fas fa-info-circle fa-lg me-3 text-info"></i>
-                <div class="flex-grow-1">{{ session('info') }}</div>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        @endif
-    </div>  
-
-
     <!-- Main Content -->
     <main>
+        @if(session('success') || session('error') || session('info'))
+        <div class="container pt-3">
+            @if(session('success'))
+                <div class="alert alert-success alert-dismissible fade show shadow-sm rounded-3 d-flex align-items-center mb-2"
+                    role="alert">
+                    <i class="fas fa-check-circle fa-lg me-3 text-success"></i>
+                    <div class="flex-grow-1">{{ session('success') }}</div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            @endif
+
+            @if(session('error'))
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm rounded-3 d-flex align-items-center mb-2"
+                    role="alert">
+                    <i class="fas fa-exclamation-circle fa-lg me-3 text-danger"></i>
+                    <div class="flex-grow-1">{{ session('error') }}</div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            @endif
+
+            @if(session('info'))
+                <div class="alert alert-info alert-dismissible fade show shadow-sm rounded-3 d-flex align-items-center mb-2"
+                    role="alert">
+                    <i class="fas fa-info-circle fa-lg me-3 text-info"></i>
+                    <div class="flex-grow-1">{{ session('info') }}</div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            @endif
+        </div>
+        @endif
+
         @yield('content')
     </main>
 
@@ -450,7 +469,7 @@
                                 <a class="btn btn-outline-secondary me-2 btn-sm-square rounded-circle" href="#">
                                     <i class="fab fa-facebook-f"></i>
                                 </a>
-                                <a class="btn btn-outline-secondary btn-sm-square rounded-circle" href="#">
+                                <a class="btn btn-outline-secondary btn-sm-square rounded-circle" href="{{ $shopInstagramUrl }}" target="_blank" rel="noopener noreferrer" title="Instagram {{ $shopInstagram }}">
                                     <i class="fab fa-instagram"></i>
                                 </a>
                             </div>
@@ -502,6 +521,7 @@
                             <p class="mb-2"><i class="fas fa-map-marker-alt me-2 text-primary"></i> {{ $shopStoreInfo['alamat'] }}</p>
                             <p class="mb-2"><i class="fas fa-envelope me-2 text-primary"></i> {{ $shopStoreInfo['email'] }}</p>
                             <p class="mb-2"><i class="fas fa-phone-alt me-2 text-primary"></i> {{ $shopStoreInfo['telepon'] }}</p>
+                            <p class="mb-2"><i class="fab fa-instagram me-2 text-primary"></i> <a href="{{ $shopInstagramUrl }}" target="_blank" rel="noopener noreferrer" class="text-white-50">{{ $shopInstagram }}</a></p>
                             <p class="mb-0"><i class="fas fa-clock me-2 text-primary"></i> {{ $shopStoreInfo['jam_operasional'] }}</p>
                         </div>
                     </div>

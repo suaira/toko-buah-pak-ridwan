@@ -249,7 +249,7 @@
                     <span class="kpi-icon-box" style="width: 36px; height: 36px; border-radius: 10px; background: rgba(239, 68, 68, 0.14); color: #dc2626; font-size: 0.95rem;">
                         <i class="fas fa-exclamation-triangle"></i>
                     </span>
-                    <h5 class="fw-bold mb-0 text-dark">Peringatan Stok Menipis (&le; 15)</h5>
+                    <h5 class="fw-bold mb-0 text-dark">Peringatan Stok Menipis</h5>
                 </div>
                 <a href="{{ route('admin.products.index') }}" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold">Kelola Stok</a>
             </div>
@@ -258,7 +258,8 @@
                     @forelse($lowStocks as $ls)
                     @php
                         $isEmpty = $ls->stok <= 0;
-                        $stockPct = min(100, max(4, round(($ls->stok / 15) * 100)));
+                        $maxThreshold = $ls->satuan === 'gram' ? 500 : 15;
+                        $stockPct = min(100, max(4, round(($ls->stok / $maxThreshold) * 100)));
                     @endphp
                     <div class="p-3 rounded-3 bg-light border">
                         <div class="d-flex justify-content-between align-items-center mb-2">

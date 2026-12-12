@@ -50,8 +50,8 @@
 
 @section('content')
 
-<div class="container-fluid py-5">
-    <div class="container py-4">
+<div class="container-fluid py-4">
+    <div class="container py-2">
         <!-- Header Bar -->
         <div class="card border rounded-4 shadow-sm mb-4">
             <div class="card-body p-4 d-flex flex-wrap justify-content-between align-items-center">

@@ -5,8 +5,8 @@
 @section('content')
 
 <!-- Checkout Page Start -->
-<div class="container-fluid py-5">
-    <div class="container py-5">
+<div class="container-fluid py-4">
+    <div class="container py-2">
         <h1 class="mb-4 fw-bold">Selesaikan Pesanan Buah Anda</h1>
 
         <form action="{{ route('checkout.post') }}" method="POST" id="checkoutForm">

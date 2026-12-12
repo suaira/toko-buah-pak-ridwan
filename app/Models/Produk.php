@@ -14,6 +14,7 @@ class Produk extends Model
 
     // Batas stok dianggap "menipis" (sama dengan peringatan di dashboard admin)
     public const BATAS_MENIPIS = 10;
+    public const BATAS_MENIPIS_GRAM = 500;
 
     protected $fillable = [
         'id_kategori',
@@ -89,9 +90,14 @@ class Produk extends Model
         return $this->stok <= 0;
     }
 
+    public function getLowStockThresholdAttribute(): float
+    {
+        return $this->satuan === 'gram' ? self::BATAS_MENIPIS_GRAM : self::BATAS_MENIPIS;
+    }
+
     public function getIsMenipisAttribute(): bool
     {
-        return $this->stok > 0 && $this->stok <= self::BATAS_MENIPIS;
+        return $this->stok > 0 && $this->stok <= $this->low_stock_threshold;
     }
 
     public function getStatusStokAttribute(): string

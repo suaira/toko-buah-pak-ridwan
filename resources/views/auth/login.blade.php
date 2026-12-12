@@ -4,8 +4,8 @@
 
 @section('content')
 
-<div class="container-fluid py-5">
-    <div class="container py-5">
+<div class="container-fluid py-4">
+    <div class="container py-2">
         <div class="row justify-content-center">
             <div class="col-md-8 col-lg-6 col-xl-5">
                 <div class="card border rounded-4 shadow-sm overflow-hidden">

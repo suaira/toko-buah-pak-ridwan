@@ -46,8 +46,19 @@ class AdminController extends Controller
             ->take(6)
             ->get();
 
-        // Stok Buah yang Menipis (< 15)
-        $lowStocks = Produk::with('kategori')->where('stok', '<=', 15)->where('aktif', 1)->orderBy('stok', 'asc')->take(5)->get();
+        // Stok Buah yang Menipis (<= 15 untuk kg/pcs, <= 500 untuk gram)
+        $lowStocks = Produk::with('kategori')
+            ->where('aktif', 1)
+            ->where(function ($q) {
+                $q->where(function ($sub) {
+                    $sub->where('satuan', 'gram')->where('stok', '<=', 500);
+                })->orWhere(function ($sub) {
+                    $sub->where('satuan', '!=', 'gram')->where('stok', '<=', 15);
+                });
+            })
+            ->orderBy('stok', 'asc')
+            ->take(5)
+            ->get();
 
         // 5 Buah Terlaris (dari detail pesanan yang selesai)
         $bestSellers = DetailPesanan::select('id_produk', DB::raw('SUM(jumlah) as total_terjual'), DB::raw('SUM(subtotal) as total_omzet'))
@@ -111,7 +122,7 @@ class AdminController extends Controller
         $validated = $request->validate([
             'nama_produk' => 'required|string|max:255',
             'id_kategori' => 'required|exists:kategori,id_kategori',
-            'satuan' => 'required|in:kg,pcs',
+            'satuan' => 'required|in:kg,gram,pcs',
             'harga' => 'required|numeric|min:0',
             'stok' => 'required|numeric|min:0',
             'deskripsi' => 'nullable|string',
@@ -167,7 +178,7 @@ class AdminController extends Controller
         $validated = $request->validate([
             'nama_produk' => 'required|string|max:255',
             'id_kategori' => 'required|exists:kategori,id_kategori',
-            'satuan' => 'required|in:kg,pcs',
+            'satuan' => 'required|in:kg,gram,pcs',
             'harga' => 'required|numeric|min:0',
             'stok' => 'required|numeric|min:0',
             'deskripsi' => 'nullable|string',
@@ -622,6 +633,7 @@ class AdminController extends Controller
             'email' => 'required|email|max:120',
             'telepon' => 'required|string|max:50',
             'catatan_telepon' => 'nullable|string|max:60',
+            'instagram' => 'nullable|string|max:80',
             'jam_operasional' => 'required|string|max:120',
         ]);
 
@@ -632,6 +644,7 @@ class AdminController extends Controller
             'email' => $validated['email'],
             'telepon' => $validated['telepon'],
             'catatan_telepon' => trim((string) ($validated['catatan_telepon'] ?? '')) ?: 'Layanan Cepat',
+            'instagram' => trim((string) ($validated['instagram'] ?? '')) ?: '@rdwbuahsegar2',
             'jam_operasional' => $validated['jam_operasional'],
         ]);
 

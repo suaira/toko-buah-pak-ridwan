@@ -139,11 +139,11 @@
                         Rp {{ number_format($p->harga, 0, ',', '.') }}
                     </td>
                     <td class="text-center">
-                        @if($p->stok <= 0)
+                        @if($p->is_habis)
                             <span class="badge-soft badge-soft-danger">
                                 <i class="fas fa-times-circle"></i> Habis (0 {{ $p->satuan }})
                             </span>
-                        @elseif($p->stok <= 10)
+                        @elseif($p->is_menipis)
                             <span class="badge-soft badge-soft-warning">
                                 <i class="fas fa-exclamation-circle"></i> {{ floatval($p->stok) }} {{ $p->satuan }}
                             </span>
@@ -233,7 +233,7 @@
 
                     <div class="mb-3">
                         <label class="form-label fw-bold">Jumlah ({{ $p->satuan }}):</label>
-                        <input type="number" step="0.1" name="jumlah" class="form-control" placeholder="Contoh: 20 (atau -3 jika koreksi susut)" required>
+                        <input type="number" step="any" name="jumlah" class="form-control" placeholder="{{ $p->satuan === 'gram' ? 'Contoh: 500 (atau -100 jika koreksi susut)' : 'Contoh: 20 (atau -3 jika koreksi susut)' }}" required>
                         <small class="text-muted">Untuk koreksi pengurangan buah rusak/busuk, gunakan tanda minus (-).</small>
                     </div>
 
