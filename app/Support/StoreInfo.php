@@ -13,7 +13,7 @@ class StoreInfo
             'deskripsi_singkat' => 'Kami selalu siap menyajikan buah-buahan kualitas terbaik untuk masyarakat Pekanbaru dan sekitarnya. Jika ada pertanyaan mengenai ketersediaan buah, pesanan parsel khusus, atau informasi layanan toko, silakan lihat detail lengkap di bawah ini.',
             'judul_tentang' => 'Tentang Toko Buah Pak Ridwan',
             'tagline' => 'Segar Langsung dari Kebun Pilihan',
-            'tentang_toko' => 'Toko Buah Pak Ridwan hadir melayani kebutuhan buah segar harian keluarga di Pekanbaru dan sekitarnya. Setiap buah disortir langsung setiap pagi untuk menjaga kesegaran, rasa manis alami, dan kualitas terbaik—baik untuk konsumsi harian, jus sehat, maupun parsel acara spesial.',
+            'tentang_toko' => 'Toko Buah Pak Ridwan hadir melayani kebutuhan buah segar harian keluarga di Pekanbaru dan sekitarnya.',
             'alamat' => 'Jl. Umban Sari / Sail, Kec. Rumbai, Kota Pekanbaru, Riau 28265',
             'email' => 'admin@tokobuahpakridwan.com',
             'telepon' => '+62 812-3456-7890',
