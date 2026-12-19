@@ -60,7 +60,7 @@ class DatabaseSeeder extends Seeder
             'password' => Hash::make('ilmi123!'),
             'role' => 'customer',
             'aktif' => true,
-            'created_at' => now(),
+            'created_at' => now(),  
             'updated_at' => now(),
         ]);
 
