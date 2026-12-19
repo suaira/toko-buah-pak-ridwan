@@ -39,7 +39,7 @@ class PerGramAndInstagramTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_public_pages_display_instagram_handle_and_url(): void
+    public function test_instagram_only_displays_on_contact_page(): void
     {
         $kategori = Kategori::create(['nama_kategori' => 'Buah Impor']);
         Produk::create([
@@ -52,12 +52,13 @@ class PerGramAndInstagramTest extends TestCase
         ]);
 
         $this->get('/')->assertStatus(200)
-            ->assertSee('@rdwbuahsegar2')
-            ->assertSee('https://www.instagram.com/rdwbuahsegar2/')
+            ->assertDontSee('@rdwbuahsegar2')
+            ->assertDontSee('https://www.instagram.com/rdwbuahsegar2/')
             ->assertSee('/gram');
 
         $this->get('/shop')->assertStatus(200)
-            ->assertSee('@rdwbuahsegar2')
+            ->assertDontSee('@rdwbuahsegar2')
+            ->assertDontSee('https://www.instagram.com/rdwbuahsegar2/')
             ->assertSee('Anggur Shine Muscat')
             ->assertSee('/gram');
 
@@ -80,7 +81,7 @@ class PerGramAndInstagramTest extends TestCase
         $this->actingAs($admin)
             ->get('/admin/dashboard')
             ->assertStatus(200)
-            ->assertSee('@rdwbuahsegar2');
+            ->assertDontSee('@rdwbuahsegar2');
 
         $this->actingAs($admin)
             ->post('/admin/products', [
@@ -157,7 +158,7 @@ class PerGramAndInstagramTest extends TestCase
             ->get("/shop/{$produk->id_produk}")
             ->assertStatus(200)
             ->assertSee('250 gram')
-            ->assertSee('@rdwbuahsegar2');
+            ->assertDontSee('@rdwbuahsegar2');
 
         $this->actingAs($customerUser)
             ->post('/cart/add', [
@@ -184,7 +185,7 @@ class PerGramAndInstagramTest extends TestCase
         $this->assertEquals(750.0, $produk->stok);
     }
 
-    public function test_kasir_can_sell_gram_product_via_pos_and_see_instagram(): void
+    public function test_kasir_can_sell_gram_product_via_pos(): void
     {
         $kasir = User::create([
             'name' => 'Siti Kasir',
@@ -206,7 +207,7 @@ class PerGramAndInstagramTest extends TestCase
         $this->actingAs($kasir)
             ->get('/kasir/pos')
             ->assertStatus(200)
-            ->assertSee('@rdwbuahsegar2')
+            ->assertDontSee('@rdwbuahsegar2')
             ->assertSee('/gram');
 
         $response = $this->actingAs($kasir)
@@ -230,6 +231,6 @@ class PerGramAndInstagramTest extends TestCase
             ->get($response->headers->get('Location'))
             ->assertStatus(200)
             ->assertSee('300 gram')
-            ->assertSee('@rdwbuahsegar2');
+            ->assertDontSee('@rdwbuahsegar2');
     }
 }

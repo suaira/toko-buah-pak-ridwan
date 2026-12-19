@@ -116,16 +116,12 @@
             <!-- ========================================== -->
             <div class="print-area">
                 
-                @php
-                    $invoiceStoreInfo = \App\Support\StoreInfo::all();
-                    $invoiceInstagram = $invoiceStoreInfo['instagram'] ?? '@rdwbuahsegar2';
-                @endphp
                 <!-- Header Invoice -->
                 <div class="d-none d-print-block mb-4">
                     <div class="d-flex justify-content-between align-items-end mb-4">
                         <div>
                             <h1 class="fw-bold mb-1" style="font-size: 36px; color: #111;">INVOICE</h1>
-                            <div class="text-muted-print" style="font-size: 14px;">Toko Buah Pak Ridwan &bull; IG: {{ $invoiceInstagram }}</div>
+                            <div class="text-muted-print" style="font-size: 14px;">Toko Buah Pak Ridwan</div>
                         </div>
                         <div class="text-end">
                             <div class="text-primary-green fw-bold mb-1" style="font-size: 12px;">TANGGAL:</div>
@@ -262,8 +258,7 @@
                     </div>
 
                     <div class="text-center mt-5 pt-4">
-                        <small class="text-muted-print d-block">Terima kasih telah berbelanja di Toko Buah Pak Ridwan.</small>
-                        <small class="text-muted-print">Ikuti Instagram kami: <strong>{{ $invoiceInstagram }}</strong></small>
+                        <small class="text-muted-print">Terima kasih telah berbelanja di Toko Buah Pak Ridwan.</small>
                     </div>
                 </div>
             </div>
