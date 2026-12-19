@@ -27,6 +27,12 @@
 @endsection
 
 @section('content')
+    @php
+        $metodeAsli = optional($order->pembayaran)->metode;
+        $metodeTampil = (in_array($order->sumber, ['toko', 'pos']) && $metodeAsli === 'transfer')
+            ? 'qris'
+            : $metodeAsli;
+    @endphp
     <div class="row g-4 mb-4">
 
         <!-- 1. HEADER INFORMASI PESANAN (Hanya tampil di layar) -->
@@ -116,16 +122,12 @@
             <!-- ========================================== -->
             <div class="print-area">
                 
-                @php
-                    $invoiceStoreInfo = \App\Support\StoreInfo::all();
-                    $invoiceInstagram = $invoiceStoreInfo['instagram'] ?? '@rdwbuahsegar2';
-                @endphp
                 <!-- Header Invoice -->
                 <div class="d-none d-print-block mb-4">
                     <div class="d-flex justify-content-between align-items-end mb-4">
                         <div>
                             <h1 class="fw-bold mb-1" style="font-size: 36px; color: #111;">INVOICE</h1>
-                            <div class="text-muted-print" style="font-size: 14px;">Toko Buah Pak Ridwan &bull; IG: {{ $invoiceInstagram }}</div>
+                            <div class="text-muted-print" style="font-size: 14px;">Toko Buah Pak Ridwan</div>
                         </div>
                         <div class="text-end">
                             <div class="text-primary-green fw-bold mb-1" style="font-size: 12px;">TANGGAL:</div>
@@ -246,7 +248,7 @@
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
                             <div class="text-primary-green fw-bold mb-1" style="font-size: 12px;">METODE PEMBAYARAN:</div>
-                            <div class="text-dark-bold text-uppercase" style="font-size: 14px;">{{ optional($order->pembayaran)->metode ?? '-' }}</div>
+                            <div class="text-dark-bold text-uppercase" style="font-size: 14px;">{{ $metodeTampil ?? '-' }}</div>
                         </div>
                         <div class="text-end">
                             <div class="text-primary-green fw-bold mb-1" style="font-size: 12px;">STATUS PEMBAYARAN:</div>
@@ -262,8 +264,7 @@
                     </div>
 
                     <div class="text-center mt-5 pt-4">
-                        <small class="text-muted-print d-block">Terima kasih telah berbelanja di Toko Buah Pak Ridwan.</small>
-                        <small class="text-muted-print">Ikuti Instagram kami: <strong>{{ $invoiceInstagram }}</strong></small>
+                        <small class="text-muted-print">Terima kasih telah berbelanja di Toko Buah Pak Ridwan.</small>
                     </div>
                 </div>
             </div>
@@ -322,8 +323,8 @@
                     <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
                         <span class="text-muted">Metode Pembayaran:</span>
                         <span class="fw-bold text-dark text-uppercase">
-                            <i class="fas {{ optional($order->pembayaran)->metode == 'transfer' || optional($order->pembayaran)->metode == 'qris' ? 'fa-university' : 'fa-hand-holding-usd' }} text-primary me-1"></i>
-                            {{ optional($order->pembayaran)->metode ?? '-' }}
+                            <i class="fas {{ $metodeTampil === 'qris' ? 'fa-qrcode' : ($metodeTampil === 'transfer' ? 'fa-university' : 'fa-hand-holding-usd') }} text-primary me-1"></i>
+                            {{ $metodeTampil ?? '-' }}
                         </span>
                     </div>
                     <div class="d-flex justify-content-between align-items-center mb-4">

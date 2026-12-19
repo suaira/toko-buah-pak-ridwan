@@ -209,8 +209,6 @@
     @php
         $shopStoreInfo = \App\Support\StoreInfo::all();
         $shopWhatsappUrl = \App\Support\StoreInfo::whatsappUrl($shopStoreInfo['telepon']);
-        $shopInstagram = $shopStoreInfo['instagram'] ?? '@rdwbuahsegar2';
-        $shopInstagramUrl = \App\Support\StoreInfo::instagramUrl($shopInstagram);
     @endphp
 
     <!-- Spinner Start -->
@@ -232,9 +230,6 @@
                         <small class="text-white top-info-address" title="{{ $shopStoreInfo['alamat'] }}"><i class="fas fa-map-marker-alt me-1 text-secondary"></i> {{ $shopStoreInfo['alamat'] }}</small>
                         <small class="text-white top-info-item"><i class="fas fa-phone-alt me-1 text-secondary"></i> {{ $shopStoreInfo['telepon'] }}</small>
                         <small class="text-white top-info-item"><i class="fas fa-clock me-1 text-secondary"></i> {{ $shopStoreInfo['jam_operasional'] }}</small>
-                        <a href="{{ $shopInstagramUrl }}" target="_blank" rel="noopener noreferrer" class="text-white top-info-item text-decoration-none" title="Instagram Toko">
-                            <small class="text-white"><i class="fab fa-instagram me-1 text-secondary"></i> {{ $shopInstagram }}</small>
-                        </a>
                     </div>
                     <div class="top-link pe-1">
                         @auth
@@ -466,11 +461,8 @@
                                 <a class="btn btn-outline-secondary me-2 btn-sm-square rounded-circle" href="{{ $shopWhatsappUrl }}" target="_blank" title="WhatsApp">
                                     <i class="fab fa-whatsapp"></i>
                                 </a>
-                                <a class="btn btn-outline-secondary me-2 btn-sm-square rounded-circle" href="#">
+                                <a class="btn btn-outline-secondary btn-sm-square rounded-circle" href="#">
                                     <i class="fab fa-facebook-f"></i>
-                                </a>
-                                <a class="btn btn-outline-secondary btn-sm-square rounded-circle" href="{{ $shopInstagramUrl }}" target="_blank" rel="noopener noreferrer" title="Instagram {{ $shopInstagram }}">
-                                    <i class="fab fa-instagram"></i>
                                 </a>
                             </div>
                         </div>
@@ -521,7 +513,6 @@
                             <p class="mb-2"><i class="fas fa-map-marker-alt me-2 text-primary"></i> {{ $shopStoreInfo['alamat'] }}</p>
                             <p class="mb-2"><i class="fas fa-envelope me-2 text-primary"></i> {{ $shopStoreInfo['email'] }}</p>
                             <p class="mb-2"><i class="fas fa-phone-alt me-2 text-primary"></i> {{ $shopStoreInfo['telepon'] }}</p>
-                            <p class="mb-2"><i class="fab fa-instagram me-2 text-primary"></i> <a href="{{ $shopInstagramUrl }}" target="_blank" rel="noopener noreferrer" class="text-white-50">{{ $shopInstagram }}</a></p>
                             <p class="mb-0"><i class="fas fa-clock me-2 text-primary"></i> {{ $shopStoreInfo['jam_operasional'] }}</p>
                         </div>
                     </div>
