@@ -92,18 +92,31 @@ class ShopController extends Controller
         return view('shop.index', compact('products', 'kategoriList', 'activePromos'));
     }
 
-    /**
+        /**
      * Detail Produk Buah
      */
     public function detail($id)
     {
         $produk = Produk::with(['kategori', 'promos'])->where('aktif', 1)->findOrFail($id);
 
+        // Buah terkait: dari kategori yang sama dulu
         $relatedProducts = Produk::where('id_kategori', $produk->id_kategori)
             ->where('id_produk', '!=', $produk->id_produk)
             ->where('aktif', 1)
             ->take(4)
             ->get();
+
+        // Kalau kurang dari 4 (misalnya kategorinya cuma berisi produk ini), isi dari kategori lain
+        if ($relatedProducts->count() < 4) {
+            $tambahan = Produk::where('aktif', 1)
+                ->where('id_produk', '!=', $produk->id_produk)
+                ->whereNotIn('id_produk', $relatedProducts->pluck('id_produk'))
+                ->inRandomOrder()
+                ->take(4 - $relatedProducts->count())
+                ->get();
+
+            $relatedProducts = $relatedProducts->concat($tambahan);
+        }
 
         $kategoriList = Kategori::withCount(['produk' => function ($q) {
             $q->where('aktif', 1);

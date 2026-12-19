@@ -88,7 +88,7 @@
                 <div class="col-md-12 col-lg-6 col-xl-5">
                     <div class="bg-light p-4 rounded-4 border shadow-sm">
                         <h4 class="mb-4 fw-bold text-dark"><i class="fas fa-receipt me-2 text-primary"></i>Ringkasan Pesanan</h4>
-                        
+
                         <div class="table-responsive">
                             <table class="table mb-0 align-middle">
                                 <thead class="border-bottom">
@@ -113,7 +113,7 @@
                                         </td>
                                     </tr>
                                     @endforeach
-                                    
+
                                     <tr class="border-top">
                                         <td colspan="2" class="py-2 text-muted">Subtotal Buah:</td>
                                         <td class="py-2 text-end fw-bold">Rp {{ number_format($cartCalculations['subtotal'], 0, ',', '.') }}</td>
@@ -142,19 +142,29 @@
 
                         <!-- Pilihan Metode Pembayaran -->
                         <h5 class="fw-bold mb-3 text-dark"><i class="fas fa-wallet me-2 text-primary"></i>Pilih Metode Pembayaran</h5>
-                        
+
                         <div class="form-check mb-3 p-3 bg-white rounded-3 border">
-                            <input class="form-check-input ms-0 me-3" type="radio" name="metode_bayar" id="bayarTransfer" value="transfer" checked>
-                            <label class="form-check-label fw-bold text-dark" for="bayarTransfer">
-                                <i class="fas fa-university text-primary me-2"></i> Transfer Bank Manual
+                            <input class="form-check-input ms-0 me-3" type="radio" name="metode_bayar"
+                                id="bayarQris" value="qris"
+                                {{ old('metode_bayar', 'qris') === 'qris' ? 'checked' : '' }}>
+                            <label class="form-check-label fw-bold text-dark" for="bayarQris">
+                                <i class="fas fa-qrcode text-primary me-2"></i> QRIS
                                 <div class="text-muted small fw-normal mt-1">
-                                    Transfer ke Rekening Toko (BCA: <strong>823-019-2819</strong> a.n Ridwan). Anda dapat mengunggah struk/bukti transfer setelah checkout.
+                                    Scan QRIS dengan e-wallet atau m-banking apa saja. Anda dapat mengunggah bukti pembayaran setelah checkout.
                                 </div>
                             </label>
+
+                            {{-- Kotak QR, muncul hanya saat QRIS dipilih --}}
+                            <div id="qrisBox" class="text-center mt-3 pt-3 border-top d-none">
+                                <img src="{{ asset('images/qris-pak-ridwan.png') }}"
+                                    alt="QRIS Toko Buah Pak Ridwan" class="img-fluid" style="max-width: 240px;">
+                            </div>
                         </div>
 
                         <div class="form-check mb-4 p-3 bg-white rounded-3 border">
-                            <input class="form-check-input ms-0 me-3" type="radio" name="metode_bayar" id="bayarCOD" value="cod">
+                            <input class="form-check-input ms-0 me-3" type="radio" name="metode_bayar"
+                                id="bayarCOD" value="cod"
+                                {{ old('metode_bayar') === 'cod' ? 'checked' : '' }}>
                             <label class="form-check-label fw-bold text-dark" for="bayarCOD">
                                 <i class="fas fa-hand-holding-usd text-success me-2"></i> Bayar di Tempat (COD / Tunai)
                                 <div class="text-muted small fw-normal mt-1">
@@ -197,7 +207,7 @@
             pickupSection.classList.remove('d-none');
             areaSelect.removeAttribute('required');
             alamatAntar.removeAttribute('required');
-            
+
             // Set ongkir 0
             document.getElementById('ongkirDisplay').innerText = 'Rp 0 (Ambil di Toko)';
             document.getElementById('totalBayarDisplay').innerText = 'Rp ' + subtotalBersih.toLocaleString('id-ID');
@@ -217,9 +227,19 @@
         document.getElementById('totalBayarDisplay').innerText = 'Rp ' + total.toLocaleString('id-ID');
     }
 
+    function updateQris() {
+        const qrisBox = document.getElementById('qrisBox');
+        const pilih = document.querySelector('input[name="metode_bayar"]:checked');
+        qrisBox.classList.toggle('d-none', !pilih || pilih.value !== 'qris');
+    }
+
     // Inisialisasi awal
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         toggleDeliveryMode();
+
+        document.querySelectorAll('input[name="metode_bayar"]')
+            .forEach(function (r) { r.addEventListener('change', updateQris); });
+        updateQris();
     });
 </script>
 @endsection
