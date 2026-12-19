@@ -27,6 +27,12 @@
 @endsection
 
 @section('content')
+    @php
+        $metodeAsli = optional($order->pembayaran)->metode;
+        $metodeTampil = (in_array($order->sumber, ['toko', 'pos']) && $metodeAsli === 'transfer')
+            ? 'qris'
+            : $metodeAsli;
+    @endphp
     <div class="row g-4 mb-4">
 
         <!-- 1. HEADER INFORMASI PESANAN (Hanya tampil di layar) -->
@@ -242,7 +248,7 @@
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
                             <div class="text-primary-green fw-bold mb-1" style="font-size: 12px;">METODE PEMBAYARAN:</div>
-                            <div class="text-dark-bold text-uppercase" style="font-size: 14px;">{{ optional($order->pembayaran)->metode ?? '-' }}</div>
+                            <div class="text-dark-bold text-uppercase" style="font-size: 14px;">{{ $metodeTampil ?? '-' }}</div>
                         </div>
                         <div class="text-end">
                             <div class="text-primary-green fw-bold mb-1" style="font-size: 12px;">STATUS PEMBAYARAN:</div>
@@ -317,8 +323,8 @@
                     <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
                         <span class="text-muted">Metode Pembayaran:</span>
                         <span class="fw-bold text-dark text-uppercase">
-                            <i class="fas {{ optional($order->pembayaran)->metode == 'transfer' || optional($order->pembayaran)->metode == 'qris' ? 'fa-university' : 'fa-hand-holding-usd' }} text-primary me-1"></i>
-                            {{ optional($order->pembayaran)->metode ?? '-' }}
+                            <i class="fas {{ $metodeTampil === 'qris' ? 'fa-qrcode' : ($metodeTampil === 'transfer' ? 'fa-university' : 'fa-hand-holding-usd') }} text-primary me-1"></i>
+                            {{ $metodeTampil ?? '-' }}
                         </span>
                     </div>
                     <div class="d-flex justify-content-between align-items-center mb-4">
