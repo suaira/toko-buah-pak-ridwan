@@ -125,7 +125,7 @@
                     <div id="qrisContainer" class="text-center mb-4" style="display: none;">
                         <p class="text-muted small fw-bold mb-2">Silakan Scan QRIS untuk Membayar:</p>
                         <!-- Pastikan gambar qris-toko.png ada di public/img/ -->
-                        <img src="{{ asset('images/qris-toko.png')) }}" alt="QRIS Toko" class="img-fluid rounded border shadow-sm" style="max-height: 250px; width: 100%; object-fit: contain;">
+                        <img src="{{ asset('images/qris-toko.png') }}" alt="QRIS Toko" class="img-fluid rounded border shadow-sm" style="max-height: 250px; width: 100%; object-fit: contain;">
                     </div>
                     <!-- ========================================== -->
 
