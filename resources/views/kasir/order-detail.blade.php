@@ -1,7 +1,9 @@
 @extends('layouts.kasir')
 
+
 @section('title', 'Detail Pesanan #' . $order->kode_pesanan . ' - Panel Kasir')
 @section('page_title', 'Rincian Transaksi Pesanan')
+
 
 @section('styles')
 <style>
@@ -26,6 +28,7 @@
 </style>
 @endsection
 
+
 @section('content')
     @php
         $metodeAsli = optional($order->pembayaran)->metode;
@@ -34,6 +37,7 @@
             : $metodeAsli;
     @endphp
     <div class="row g-4 mb-4">
+
 
         <!-- 1. HEADER INFORMASI PESANAN (Hanya tampil di layar) -->
         <div class="col-12 no-print">
@@ -48,6 +52,7 @@
                             | Kasir: <strong>{{ $order->kasir->name ?? 'Belum Ditugaskan' }}</strong>
                         </p>
                     </div>
+
 
                     <div class="d-flex flex-wrap align-items-center gap-2 mt-3 mt-md-0">
                         @if($order->sumber !== 'toko' && $order->sumber !== 'pos')
@@ -114,6 +119,7 @@
             </div>
         </div>
 
+
         <!-- 2. AREA KIRI (Tabel Produk & Info Pemesan) -->
         <div class="col-lg-8">
             
@@ -148,8 +154,10 @@
                     </div>
                 </div>
 
+
                 <!-- Garis Tebal Pemisah -->
                 <div class="invoice-hr d-none d-print-block"></div>
+
 
                 <!-- Tabel Rincian Item -->
                 <div class="card border-0 rounded-4 shadow-sm mb-4">
@@ -263,11 +271,13 @@
                         </span>
                     </div>
 
+
                     <div class="text-center mt-5 pt-4">
                         <small class="text-muted-print">Terima kasih telah berbelanja di Toko Buah Pak Ridwan.</small>
                     </div>
                 </div>
             </div>
+
 
             <!-- Info Pemesan (Hanya tampil di layar web) -->
             <div class="card border-0 rounded-4 shadow-sm no-print">
@@ -311,6 +321,7 @@
             </div>
         </div>
 
+
         <!-- 3. AREA KANAN (Status Pembayaran & Tombol) -->
         <div class="col-lg-4 d-flex flex-column no-print">
             
@@ -334,6 +345,7 @@
                         </span>
                     </div>
 
+
                     @if(optional($order->pembayaran)->bukti_transfer)
                         <div class="mb-4">
                             <small class="text-muted d-block mb-2">Bukti Transfer Customer:</small>
@@ -346,10 +358,12 @@
                         <div class="alert alert-secondary small py-2 mb-4">Customer belum mengunggah foto bukti transfer.</div>
                     @endif
 
+
                     <!-- TOMBOL AKSI PEMBAYARAN SUDAH DIHAPUS DARI SINI -->
                     
                 </div>
             </div>
+
 
             <!-- Tombol Cetak & Kembali -->
             <div class="d-grid gap-2 mt-auto mb-4">
@@ -357,6 +371,7 @@
                 <a href="{{ route('kasir.orders') }}" class="btn btn-warning btn-lg rounded-pill py-3 fw-bold shadow-sm text-dark"><i class="fas fa-arrow-left me-2"></i> Kembali</a>
             </div>
         </div>
+
 
     </div>
 @endsection

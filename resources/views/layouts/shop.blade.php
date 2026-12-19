@@ -461,8 +461,11 @@
                                 <a class="btn btn-outline-secondary me-2 btn-sm-square rounded-circle" href="{{ $shopWhatsappUrl }}" target="_blank" title="WhatsApp">
                                     <i class="fab fa-whatsapp"></i>
                                 </a>
-                                <a class="btn btn-outline-secondary btn-sm-square rounded-circle" href="#">
+                                <a class="btn btn-outline-secondary me-2 btn-sm-square rounded-circle" href="#">
                                     <i class="fab fa-facebook-f"></i>
+                                </a>
+                                <a class="btn btn-outline-secondary btn-sm-square rounded-circle" href="https://www.instagram.com/rdwbuahsegar2/" target="_blank" rel="noopener noreferrer" title="Instagram @rdwbuahsegar2">
+                                    <i class="fab fa-instagram"></i>
                                 </a>
                             </div>
                         </div>
@@ -513,7 +516,12 @@
                             <p class="mb-2"><i class="fas fa-map-marker-alt me-2 text-primary"></i> {{ $shopStoreInfo['alamat'] }}</p>
                             <p class="mb-2"><i class="fas fa-envelope me-2 text-primary"></i> {{ $shopStoreInfo['email'] }}</p>
                             <p class="mb-2"><i class="fas fa-phone-alt me-2 text-primary"></i> {{ $shopStoreInfo['telepon'] }}</p>
-                            <p class="mb-0"><i class="fas fa-clock me-2 text-primary"></i> {{ $shopStoreInfo['jam_operasional'] }}</p>
+                            <p class="mb-2"><i class="fas fa-clock me-2 text-primary"></i> {{ $shopStoreInfo['jam_operasional'] }}</p>
+                            <p class="mb-0">
+                                <a href="https://www.instagram.com/rdwbuahsegar2/" target="_blank" rel="noopener noreferrer" class="text-white-50">
+                                    <i class="fab fa-instagram me-2 text-primary"></i> @rdwbuahsegar2
+                                </a>
+                            </p>
                         </div>
                     </div>
                 </div>
